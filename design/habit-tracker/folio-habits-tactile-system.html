@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio Habits — Tactile Layer</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --banana:#EEDCA7; --blueberry:#2D3E56; --blueberry-lt:#4A6080;
+  --caramel:#E7993F; --caramel-dk:#C47A25; --caramel-lt:#F5C474;
+  --today:#C97B30;
+  --mint:#5DB87A; --mint-lt:#A8D8B4; --mint-dk:#3A8A54;
+  --coral:#E8654A; --coral-lt:#F5A994; --coral-dk:#C04432;
+  --sun:#F5C842; --sun-dk:#D4A420;
+  --choc:#422B21; --choc-mid:#7A5C4A; --choc-soft:#B09A88;
+  --vanilla:#DFCFBA; --neutral:#EDE7DC; --canvas:#F5F0E8;
+  --on-dark:#EEDCA7; --on-dark-mid:#A8926A;
+  --f:'Outfit',sans-serif;
+
+  /* ── Elevation tokens ── */
+  --e0: none;
+  --e1: 0 2px 8px rgba(66,43,33,0.08), 0 1px 2px rgba(66,43,33,0.04);
+  --e2: 0 4px 16px rgba(66,43,33,0.11), 0 1px 4px rgba(66,43,33,0.06);
+  --e3: 0 8px 28px rgba(66,43,33,0.14), 0 2px 6px rgba(66,43,33,0.06);
+  --e4: 0 16px 48px rgba(66,43,33,0.18), 0 4px 12px rgba(66,43,33,0.08);
+
+  /* Colored CTA shadows */
+  --shadow-caramel: 0 8px 24px rgba(201,123,48,0.38), 0 2px 6px rgba(201,123,48,0.2);
+  --shadow-mint:    0 8px 24px rgba(58,138,84,0.35),  0 2px 6px rgba(58,138,84,0.18);
+  --shadow-coral:   0 8px 24px rgba(192,68,50,0.35),  0 2px 6px rgba(192,68,50,0.18);
+  --shadow-sun:     0 8px 24px rgba(212,164,32,0.4),  0 2px 6px rgba(212,164,32,0.2);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--canvas);font-family:var(--f);color:var(--choc);padding:48px 32px 100px;}
+.page{max-width:960px;margin:0 auto;}
+
+.pg-eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--choc-soft);margin-bottom:10px;}
+.pg-title{font-size:42px;font-weight:700;letter-spacing:-.025em;color:var(--choc);line-height:1;margin-bottom:10px;}
+.pg-sub{font-size:14px;color:var(--choc-mid);max-width:560px;line-height:1.7;margin-bottom:56px;}
+
+.section{margin-bottom:64px;}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--choc-soft);padding-bottom:14px;border-bottom:1px solid var(--neutral);margin-bottom:28px;}
+
+/* ── Elevation reference ── */
+.elev-grid{display:flex;flex-wrap:wrap;gap:20px;}
+.elev-card{
+  background:white;border-radius:16px;padding:20px 24px;
+  flex:1;min-width:140px;
+  transition:box-shadow .2s ease, transform .15s ease;
+}
+.elev-card .el-level{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--choc-soft);margin-bottom:6px;}
+.elev-card .el-desc{font-size:12px;color:var(--choc-mid);margin-bottom:10px;line-height:1.5;}
+.elev-card .el-token{font-size:10px;font-family:monospace;color:var(--caramel-dk);background:rgba(231,153,63,.1);padding:3px 8px;border-radius:6px;display:inline-block;}
+.e0{box-shadow:var(--e0);border:1px solid var(--neutral);}
+.e1{box-shadow:var(--e1);}
+.e2{box-shadow:var(--e2);}
+.e3{box-shadow:var(--e3);}
+.e4{box-shadow:var(--e4);}
+
+/* ── Press state demo ── */
+.press-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;}
+.press-group{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.press-label{font-size:11px;color:var(--choc-soft);text-align:center;max-width:140px;line-height:1.5;}
+
+/* The core press interaction */
+.pressable{
+  cursor:pointer;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s ease;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.pressable:active{
+  transform:scale(.97);
+}
+
+/* ── Habit cards with elevation ── */
+.hcard{
+  width:300px;height:78px;border-radius:16px;
+  display:flex;align-items:center;overflow:hidden;
+  background:white;
+}
+.hcard-rest{box-shadow:var(--e1);}
+.hcard-active-today{box-shadow:var(--e2);background:white;}
+.hcard-completing{box-shadow:var(--e3);}
+.hbar{width:5px;height:100%;flex-shrink:0;}
+.hinn{flex:1;padding:0 14px;}
+.hn{font-size:15px;font-weight:600;color:var(--choc);}
+.hs{font-size:11px;font-weight:500;margin-top:3px;}
+.hck{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-right:8px;flex-shrink:0;}
+
+/* Checkbox with animation */
+.checkbox{
+  width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--neutral);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.checkbox.checked-mint{
+  background:var(--mint);border-color:var(--mint);
+  box-shadow:0 0 0 0 rgba(93,184,122,.4);
+  animation:checkPop .4s cubic-bezier(.34,1.56,.64,1) forwards, ripple .6s ease forwards;
+}
+.checkbox.checked-coral{
+  background:var(--coral);border-color:var(--coral);
+  animation:checkPop .4s cubic-bezier(.34,1.56,.64,1) forwards, ripple-coral .6s ease forwards;
+}
+@keyframes checkPop{
+  0%{transform:scale(1);}
+  40%{transform:scale(1.25);}
+  100%{transform:scale(1);}
+}
+@keyframes ripple{
+  0%{box-shadow:0 0 0 0 rgba(93,184,122,.5);}
+  100%{box-shadow:0 0 0 12px rgba(93,184,122,0);}
+}
+@keyframes ripple-coral{
+  0%{box-shadow:0 0 0 0 rgba(232,101,74,.5);}
+  100%{box-shadow:0 0 0 12px rgba(232,101,74,0);}
+}
+.checkmark{
+  width:10px;height:6px;
+  border-left:2px solid white;
+  border-bottom:2px solid white;
+  transform:translateY(-1px) rotate(-45deg);
+  display:block;
+  opacity:0;
+  transform:translateY(-1px) rotate(-45deg) scale(0);
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+}
+.checkbox.checked-mint .checkmark,
+.checkbox.checked-coral .checkmark{
+  opacity:1;
+  transform:translateY(-1px) rotate(-45deg) scale(1);
+}
+
+/* Streak roll animation */
+.streak-val{
+  font-size:11px;font-weight:600;letter-spacing:.04em;
+  display:inline-block;overflow:hidden;height:14px;
+}
+.streak-inner{
+  display:inline-block;
+  transition:transform .25s cubic-bezier(.4,0,.2,1);
+}
+.streak-inner.rolling{
+  animation:rollUp .25s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes rollUp{
+  0%{transform:translateY(0);}
+  50%{transform:translateY(-100%);}
+  51%{transform:translateY(100%);}
+  100%{transform:translateY(0);}
+}
+
+/* Card completion glow */
+.hcard.completing-anim{
+  animation:cardGlow .5s ease forwards;
+}
+@keyframes cardGlow{
+  0%{box-shadow:var(--e1);}
+  50%{box-shadow:0 4px 24px rgba(93,184,122,.3), 0 1px 4px rgba(66,43,33,.06);}
+  100%{box-shadow:var(--e2);}
+}
+
+/* ── CTA Button shadows ── */
+.btn{
+  height:52px;border-radius:100px;
+  font-family:var(--f);font-size:15px;font-weight:700;
+  border:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s ease, filter .1s;
+  padding:0 28px;min-width:160px;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.btn:active{transform:scale(.97);}
+
+.btn-caramel{
+  background:var(--caramel);color:white;
+  box-shadow:var(--shadow-caramel);
+}
+.btn-caramel:hover{box-shadow:0 12px 32px rgba(201,123,48,.45), 0 2px 6px rgba(201,123,48,.22);transform:translateY(-1px);}
+.btn-caramel:active{box-shadow:0 2px 8px rgba(201,123,48,.3);transform:scale(.97) translateY(0);}
+
+.btn-mint{
+  background:var(--mint);color:white;
+  box-shadow:var(--shadow-mint);
+}
+.btn-mint:hover{box-shadow:0 12px 32px rgba(58,138,84,.42), 0 2px 6px rgba(58,138,84,.2);transform:translateY(-1px);}
+.btn-mint:active{box-shadow:0 2px 8px rgba(58,138,84,.28);transform:scale(.97) translateY(0);}
+
+.btn-coral{
+  background:var(--coral);color:white;
+  box-shadow:var(--shadow-coral);
+}
+.btn-coral:hover{box-shadow:0 12px 32px rgba(192,68,50,.42), 0 2px 6px rgba(192,68,50,.2);transform:translateY(-1px);}
+.btn-coral:active{box-shadow:0 2px 8px rgba(192,68,50,.28);transform:scale(.97) translateY(0);}
+
+.btn-sun{
+  background:var(--sun);color:var(--choc);
+  box-shadow:var(--shadow-sun);
+}
+.btn-sun:hover{box-shadow:0 12px 32px rgba(212,164,32,.48), 0 2px 6px rgba(212,164,32,.22);transform:translateY(-1px);}
+.btn-sun:active{box-shadow:0 2px 8px rgba(212,164,32,.3);transform:scale(.97) translateY(0);}
+
+.btn-dark{
+  background:var(--blueberry);color:var(--banana);
+  box-shadow:0 8px 24px rgba(45,62,86,.35), 0 2px 6px rgba(45,62,86,.18);
+}
+.btn-dark:hover{box-shadow:0 12px 32px rgba(45,62,86,.42), 0 2px 6px rgba(45,62,86,.2);transform:translateY(-1px);}
+.btn-dark:active{box-shadow:0 2px 8px rgba(45,62,86,.28);transform:scale(.97) translateY(0);}
+
+.btn-ghost{
+  background:transparent;color:var(--choc-soft);
+  box-shadow:none;border:1.5px solid var(--neutral);
+}
+.btn-ghost:hover{border-color:var(--choc-soft);color:var(--choc);}
+.btn-ghost:active{transform:scale(.97);}
+
+/* ── Streak card ── */
+.streak-card{
+  background:var(--today);border-radius:16px;
+  width:300px;height:110px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
+  box-shadow:0 8px 28px rgba(201,123,48,.35), 0 2px 8px rgba(201,123,48,.18);
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s ease;
+  cursor:pointer;
+  user-select:none;
+}
+.streak-card:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(201,123,48,.4), 0 2px 10px rgba(201,123,48,.2);}
+.streak-card:active{transform:scale(.97);box-shadow:0 4px 14px rgba(201,123,48,.3);}
+.snum{font-size:52px;font-weight:700;color:white;letter-spacing:-.03em;line-height:1;}
+.ssub{font-size:12px;font-weight:600;color:rgba(255,255,255,.65);}
+
+/* ── Mood face press ── */
+.mood-row{display:flex;gap:8px;}
+.mface{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s cubic-bezier(.34,1.56,.64,1);
+  opacity:.4;
+}
+.mface:hover{opacity:.75;transform:scale(1.08);}
+.mface.sel{
+  opacity:1;transform:scale(1.15);
+  box-shadow:0 4px 14px rgba(0,0,0,.15);
+}
+.mface.sel-1{background:var(--coral);box-shadow:0 4px 14px rgba(232,101,74,.4);}
+.mface.sel-2{background:var(--coral-lt);box-shadow:0 4px 14px rgba(245,169,148,.4);}
+.mface.sel-3{background:var(--vanilla);box-shadow:0 4px 14px rgba(223,207,186,.5);}
+.mface.sel-4{background:var(--mint-lt);box-shadow:0 4px 14px rgba(168,216,180,.4);}
+.mface.sel-5{background:var(--mint);box-shadow:0 4px 14px rgba(93,184,122,.4);}
+
+/* ── Phone frames for in-context demo ── */
+.pf{background:#111;border-radius:48px;padding:12px;box-shadow:0 32px 80px rgba(0,0,0,.6);display:inline-block;flex-shrink:0;}
+.pi{width:280px;height:580px;border-radius:38px;overflow:hidden;background:var(--canvas);position:relative;display:flex;flex-direction:column;}
+.sb-t{background:var(--today);height:40px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 7px;font-size:11px;font-weight:600;color:rgba(255,255,255,.75);flex-shrink:0;}
+/* Persistent nav in header */
+.pers-nav{background:var(--today);display:flex;align-items:center;padding:0 10px;height:44px;flex-shrink:0;}
+.pn-tabs{display:flex;gap:2px;flex:1;}
+.pn-tab{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:100px;cursor:pointer;transition:background .15s;}
+.pn-tab svg{width:13px;height:13px;stroke:rgba(255,255,255,.35);stroke-width:1.8;fill:none;}
+.pn-tab .pn-lbl{display:none;font-size:9px;font-weight:600;color:white;}
+.pn-tab.on{background:rgba(255,255,255,.18);}
+.pn-tab.on svg{stroke:white;}
+.pn-tab.on .pn-lbl{display:inline;}
+.pn-action{color:rgba(255,255,255,.65);font-size:17px;margin-left:auto;cursor:pointer;padding:0 4px;}
+.scr-title-area{background:var(--today);padding:4px 16px 12px;display:flex;align-items:flex-end;justify-content:space-between;flex-shrink:0;}
+.scr-title-area .snt{font-size:17px;font-weight:700;color:white;letter-spacing:-.02em;}
+.scr-body{background:var(--canvas);padding:12px 14px;flex:1;overflow:hidden;}
+.s-lbl{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--choc-soft);margin-bottom:8px;}
+
+/* Mini habit cards in phone */
+.mhc{
+  border-radius:12px;height:56px;
+  display:flex;align-items:center;overflow:hidden;
+  margin-bottom:8px;background:white;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s ease;
+}
+.mhc:active{transform:scale(.97);}
+.mhc-rest{box-shadow:0 2px 8px rgba(66,43,33,.08), 0 1px 2px rgba(66,43,33,.04);}
+.mhc-done{box-shadow:0 3px 12px rgba(93,184,122,.18), 0 1px 3px rgba(93,184,122,.1);}
+.mb{width:4px;height:100%;flex-shrink:0;}
+.mi{flex:1;padding:0 10px;}
+.mn{font-size:12px;font-weight:600;color:var(--choc);}
+.ms{font-size:9px;font-weight:500;margin-top:2px;}
+.mck-wrap{width:36px;height:36px;display:flex;align-items:center;justify-content:center;margin-right:8px;}
+.mcirc{width:20px;height:20px;border-radius:50%;border:2px solid var(--neutral);transition:all .2s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.mcirc.done-m{background:var(--mint);border-color:var(--mint);animation:checkPop .4s cubic-bezier(.34,1.56,.64,1),ripple .6s ease;}
+.mcirc.done-c{background:var(--coral);border-color:var(--coral);animation:checkPop .4s cubic-bezier(.34,1.56,.64,1),ripple-coral .6s ease;}
+.mcirc::after{display:none;}
+.mcirc.done-m::after,.mcirc.done-c::after{content:'';display:block;width:7px;height:4.5px;border-left:2px solid white;border-bottom:2px solid white;transform:translateY(-1px) rotate(-45deg);}
+
+/* Completion celebration */
+.completion-toast{
+  position:absolute;bottom:20px;left:14px;right:14px;
+  background:var(--sun);border-radius:12px;
+  padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:700;color:var(--choc);
+  box-shadow:0 6px 20px rgba(212,164,32,.45);
+  opacity:0;transform:translateY(12px);
+  transition:opacity .3s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.completion-toast.show{opacity:1;transform:translateY(0);}
+.ct-icon{font-size:16px;flex-shrink:0;}
+
+
+
+/* ── State comparison table ── */
+.state-table{width:100%;border-collapse:collapse;}
+.state-table th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--choc-soft);padding:0 16px 12px;border-bottom:1px solid var(--neutral);}
+.state-table td{padding:14px 16px;border-bottom:1px solid var(--neutral);font-size:13px;color:var(--choc-mid);vertical-align:top;}
+.state-table td:first-child{font-weight:600;color:var(--choc);width:140px;}
+.state-table td:last-child{font-family:monospace;font-size:11px;color:var(--caramel-dk);background:rgba(231,153,63,.06);border-radius:6px;}
+.state-badge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:600;margin-right:4px;}
+
+/* ── Haptic map ── */
+.haptic-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px,1fr));gap:12px;}
+.haptic-card{background:white;border-radius:14px;padding:16px;box-shadow:var(--e1);}
+.hap-moment{font-size:13px;font-weight:600;color:var(--choc);margin-bottom:4px;}
+.hap-type{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:100px;display:inline-block;margin-bottom:8px;}
+.hap-desc{font-size:12px;color:var(--choc-mid);line-height:1.55;}
+.ht-light{background:rgba(231,153,63,.12);color:var(--caramel-dk);}
+.ht-med  {background:rgba(93,184,122,.14);color:var(--mint-dk);}
+.ht-heavy{background:rgba(45,62,86,.1);color:var(--blueberry);}
+.ht-success{background:rgba(245,200,66,.2);color:var(--sun-dk);}
+.ht-warn{background:rgba(232,101,74,.12);color:var(--coral-dk);}
+.ht-none{background:var(--neutral);color:var(--choc-soft);}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="pg-eyebrow">Folio Habits · Design System v4.3</div>
+  <h1 class="pg-title">Tactile Layer</h1>
+  <p class="pg-sub">Shadows, press states, micro-animations, and the haptic palette. This is the layer that makes the app feel good to touch — not just good to look at. Interact with everything below.</p>
+
+  <!-- 01 ELEVATION SCALE -->
+  <div class="section">
+    <p class="sec-t">01 &nbsp; Elevation Scale — Warm Shadows</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:20px;line-height:1.7;">All shadows use warm tinted rgba, never grey. Grey shadows look cold on the food palette. The light source is directly above — no offset — so shadows radiate outward, not directionally.</p>
+    <div class="elev-grid">
+      <div class="elev-card e0">
+        <div class="el-level">Level 0</div>
+        <div class="el-desc">Canvas, backgrounds, section labels. Nothing floats.</div>
+        <div class="el-token">--e0 / none</div>
+      </div>
+      <div class="elev-card e1">
+        <div class="el-level">Level 1</div>
+        <div class="el-desc">Habit cards at rest, backlog items, form inputs.</div>
+        <div class="el-token">--e1 / 2px 8px</div>
+      </div>
+      <div class="elev-card e2">
+        <div class="el-level">Level 2</div>
+        <div class="el-desc">Cards with active state today, selected items, hovered cards.</div>
+        <div class="el-token">--e2 / 4px 16px</div>
+      </div>
+      <div class="elev-card e3">
+        <div class="el-level">Level 3</div>
+        <div class="el-desc">Floating CTAs, completion state, streak card.</div>
+        <div class="el-token">--e3 / 8px 28px</div>
+      </div>
+      <div class="elev-card e4">
+        <div class="el-level">Level 4</div>
+        <div class="el-desc">Modals, bottom sheets, popovers. Highest priority.</div>
+        <div class="el-token">--e4 / 16px 48px</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 BUTTON PRESS STATES -->
+  <div class="section">
+    <p class="sec-t">02 &nbsp; Button Press States — Colored Shadows</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:20px;line-height:1.7;">Hover: button lifts 1px, shadow deepens. Press: button compresses to 0.97 scale, shadow nearly disappears. Release: spring back with slight overshoot. Try hovering and clicking each button.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px;">
+      <button class="btn btn-caramel pressable">Start habit</button>
+      <button class="btn btn-mint pressable">Mark done</button>
+      <button class="btn btn-coral pressable">Break habit</button>
+      <button class="btn btn-sun pressable">Celebrate ✦</button>
+      <button class="btn btn-dark pressable">View all</button>
+      <button class="btn btn-ghost pressable">Skip today</button>
+    </div>
+    <table class="state-table">
+      <thead><tr><th>Button</th><th>Resting shadow</th><th>Hover</th><th>Press / active</th></tr></thead>
+      <tbody>
+        <tr><td>Caramel (primary)</td><td>0 8px 24px caramel .38</td><td>Lifts 1px, shadow deepens</td><td>scale(.97), shadow → 2px 8px</td></tr>
+        <tr><td>Mint (build)</td><td>0 8px 24px mint-dk .35</td><td>Lifts 1px, shadow deepens</td><td>scale(.97), shadow → 2px 8px</td></tr>
+        <tr><td>Coral (break)</td><td>0 8px 24px coral-dk .35</td><td>Lifts 1px, shadow deepens</td><td>scale(.97), shadow → 2px 8px</td></tr>
+        <tr><td>Sunshine (delight)</td><td>0 8px 24px sun-dk .4</td><td>Lifts 1px, shadow deepens</td><td>scale(.97), shadow → 2px 8px</td></tr>
+        <tr><td>Ghost (secondary)</td><td>none — border only</td><td>Border darkens</td><td>scale(.97)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 03 HABIT CARD STATES -->
+  <div class="section">
+    <p class="sec-t">03 &nbsp; Habit Card States — Press + Elevation + Completion</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:20px;line-height:1.7;">Click the checkboxes below. The card reacts: checkbox pops, ripple fires, streak ticks up, card glows briefly then settles at a higher elevation. Click again to reset.</p>
+    <div class="press-row">
+
+      <!-- Card 1 — Build -->
+      <div class="press-group">
+        <div class="hcard hcard-rest pressable" id="card1" style="cursor:default;">
+          <div class="hbar" style="background:var(--mint);"></div>
+          <div class="hinn">
+            <div class="hn">Morning Run</div>
+            <div class="hs" style="color:var(--caramel);">
+              <span class="streak-val"><span class="streak-inner" id="streak1">14</span></span>-day streak
+            </div>
+          </div>
+          <div class="hck">
+            <div class="checkbox pressable" id="cb1">
+              <span class="checkmark"></span>
+            </div>
+          </div>
+        </div>
+        <div class="press-label">Build habit — tap the checkbox</div>
+      </div>
+
+      <!-- Card 2 — Break -->
+      <div class="press-group">
+        <div class="hcard hcard-rest pressable" id="card2" style="cursor:default;">
+          <div class="hbar" style="background:var(--coral);"></div>
+          <div class="hinn">
+            <div class="hn">No social media</div>
+            <div class="hs" style="color:var(--coral);">3-day streak</div>
+          </div>
+          <div class="hck">
+            <div class="checkbox pressable" id="cb2">
+              <span class="checkmark"></span>
+            </div>
+          </div>
+        </div>
+        <div class="press-label">Break habit — tap the checkbox</div>
+      </div>
+
+      <!-- Streak card -->
+      <div class="press-group">
+        <div class="streak-card pressable" id="streakCard">
+          <div class="snum" id="streakNum">21</div>
+          <div class="ssub">days clean</div>
+        </div>
+        <div class="press-label">Streak card — press to feel the shadow</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 04 MOOD FACE PRESS -->
+  <div class="section">
+    <p class="sec-t">04 &nbsp; Mood Face Press States</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:20px;line-height:1.7;">Unselected faces are at 40% opacity. On tap: spring scale to 1.15, full opacity, colored glow shadow matching the face's mood color. Try selecting different moods.</p>
+    <div style="background:white;border-radius:20px;padding:24px;box-shadow:var(--e1);max-width:380px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--choc-soft);margin-bottom:16px;">How did that feel?</div>
+      <div class="mood-row" id="moodRow">
+        <!-- Built by JS -->
+      </div>
+      <div style="font-size:12px;color:var(--choc-soft);margin-top:12px;min-height:18px;" id="moodLabel"></div>
+    </div>
+  </div>
+
+  <!-- 05 IN-CONTEXT PHONE -->
+  <div class="section">
+    <p class="sec-t">05 &nbsp; In Context — Today Screen with Tactile Layer</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:24px;line-height:1.7;">Tap the checkboxes to complete habits. The toast fires, the card elevates, the checkbox pops.</p>
+    <div class="pf">
+      <div class="pi">
+
+        <!-- Status bar -->
+        <div class="sb-t"><span>9:41</span><span>●●●</span></div>
+
+        <!-- Persistent nav — today skin, active tab shows label -->
+        <div class="pers-nav">
+          <div class="pn-tabs">
+            <div class="pn-tab on">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="pn-lbl">Today</span>
+            </div>
+            <div class="pn-tab">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              <span class="pn-lbl">Habits</span>
+            </div>
+            <div class="pn-tab">
+              <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span class="pn-lbl">Stats</span>
+            </div>
+            <div class="pn-tab">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <span class="pn-lbl">Settings</span>
+            </div>
+          </div>
+          <div class="pn-action">+</div>
+        </div>
+
+        <!-- Screen title + ring — still in skin color -->
+        <div class="scr-title-area">
+          <div>
+            <div style="font-size:8px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.07em;text-transform:uppercase;">Friday</div>
+            <div class="snt">Today</div>
+          </div>
+          <svg width="44" height="44" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="4.5"/>
+            <circle cx="26" cy="26" r="20" fill="none" stroke="white" stroke-width="4.5" stroke-dasharray="84 42" stroke-linecap="round" transform="rotate(-90 26 26)" id="ringArc"/>
+            <text x="26" y="30" text-anchor="middle" font-family="'Outfit',sans-serif" font-size="12" font-weight="700" fill="white" id="ringLabel">2/3</text>
+          </svg>
+        </div>
+
+        <!-- Scrollable screen body -->
+        <div class="scr-body">
+          <div class="s-lbl">Active habits</div>
+
+          <div class="mhc mhc-rest pressable" id="phcard1">
+            <div class="mb" style="background:var(--mint);"></div>
+            <div class="mi">
+              <div class="mn">Morning Run</div>
+              <div class="ms" style="color:var(--mint-dk);">14d streak</div>
+            </div>
+            <div class="mck-wrap">
+              <div class="mcirc done-m" id="pcirc1"></div>
+            </div>
+          </div>
+
+          <div class="mhc mhc-done pressable" id="phcard2">
+            <div class="mb" style="background:var(--mint);"></div>
+            <div class="mi">
+              <div class="mn">Read 20 pages</div>
+              <div class="ms" style="color:var(--mint-dk);">7d streak</div>
+            </div>
+            <div class="mck-wrap">
+              <div class="mcirc done-m" id="pcirc2"></div>
+            </div>
+          </div>
+
+          <div class="mhc mhc-rest pressable" id="phcard3">
+            <div class="mb" style="background:var(--coral);"></div>
+            <div class="mi">
+              <div class="mn">No social media</div>
+              <div class="ms" style="color:var(--coral);">3d streak</div>
+            </div>
+            <div class="mck-wrap">
+              <div class="mcirc" id="pcirc3"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Completion toast — floats above content, no tab bar to clear -->
+        <div class="completion-toast" id="compToast">
+          <div class="ct-icon">✦</div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--choc);" id="toastText">Habit complete!</div>
+            <div style="font-size:9px;color:var(--choc-mid);">All done for today</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 HAPTIC MAP -->
+  <div class="section">
+    <p class="sec-t">06 &nbsp; Haptic Palette — One Pattern per Meaning</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:20px;line-height:1.7;">Every haptic maps to exactly one emotional state. No two moments share the same pattern. Frequency is low — this makes each one feel significant.</p>
+    <div class="haptic-grid">
+      <div class="haptic-card">
+        <div class="hap-moment">Tab navigation</div>
+        <div class="hap-type ht-light">Light · ImpactFeedbackStyle.Light</div>
+        <div class="hap-desc">Quietest acknowledgment. "I felt that." Used on every nav tap, time pill, and minor selection.</div>
+      </div>
+      <div class="haptic-card">
+        <div class="hap-moment">Habit card tap / Build+Break card select</div>
+        <div class="hap-type ht-med">Medium · ImpactFeedbackStyle.Medium</div>
+        <div class="hap-desc">Clear confirmation. Used when a meaningful choice is made — selecting a habit in onboarding, toggling build/break.</div>
+      </div>
+      <div class="haptic-card">
+        <div class="hap-moment">Habit completion checkbox</div>
+        <div class="hap-type ht-heavy">Heavy · ImpactFeedbackStyle.Heavy</div>
+        <div class="hap-desc">The most satisfying tap in the app. This is the whole point. It should feel like the most definitive press the phone can make. Reserved only here.</div>
+      </div>
+      <div class="haptic-card">
+        <div class="hap-moment">Milestone reached (Day 1, 7, 21, 66, 100)</div>
+        <div class="hap-type ht-success">Success · NotificationFeedbackType.Success</div>
+        <div class="hap-desc">The Taptic Engine's double-tap success pattern. Used only at milestone moments. Rare enough to feel earned, not routine.</div>
+      </div>
+      <div class="haptic-card">
+        <div class="hap-moment">Grace day used / streak at risk</div>
+        <div class="hap-type ht-warn">Warning · NotificationFeedbackType.Warning</div>
+        <div class="hap-desc">A distinct warning pattern. Low frequency — this matters precisely because it almost never happens. Should cause a double-take.</div>
+      </div>
+      <div class="haptic-card">
+        <div class="hap-moment">Scrolling, viewing stats, reading content</div>
+        <div class="hap-type ht-none">None</div>
+        <div class="hap-desc">Passive browsing gets no haptic. Restraint is what makes the active moments land. Don't buzz on every scroll tick.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 ANIMATION SPEC -->
+  <div class="section">
+    <p class="sec-t">07 &nbsp; Animation Spec — Five Moments Worth Building</p>
+    <table class="state-table">
+      <thead><tr><th>Moment</th><th>What happens</th><th>Timing</th><th>Easing</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Checkbox completion</td>
+          <td>Check draws in (stroke anim), circle pops to 1.25x then settles, ripple pulses outward, card background warms, streak ticks up</td>
+          <td>400ms total</td>
+          <td>cubic-bezier(.34,1.56,.64,1) — spring with overshoot</td>
+        </tr>
+        <tr>
+          <td>Heatmap dot fill</td>
+          <td>Dot scales from 0 → 1.2 → 1.0, color fades in</td>
+          <td>250ms</td>
+          <td>Same spring easing — satisfying pop</td>
+        </tr>
+        <tr>
+          <td>Streak number increment</td>
+          <td>Old number slides up and out, new number slides up and in from below — odometer style</td>
+          <td>200ms per tick</td>
+          <td>cubic-bezier(.4,0,.2,1) — standard ease-in-out</td>
+        </tr>
+        <tr>
+          <td>Milestone overlay entrance</td>
+          <td>Number counts up rapidly from 0, slows and lands on milestone day with a final thump. Ring pulses twice.</td>
+          <td>800ms count + 200ms settle</td>
+          <td>Ease-out on count, spring on final land</td>
+        </tr>
+        <tr>
+          <td>Card press / release</td>
+          <td>Scale to 0.97 on press, spring back to 1.0 with slight overshoot on release. Shadow compresses on press.</td>
+          <td>120ms press / 200ms release</td>
+          <td>Spring — NOT a linear scale. The overshoot is the whole point.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- SVG face defs -->
+<svg width="0" height="0" style="position:absolute;">
+  <defs>
+    <symbol id="f1" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="currentColor"/>
+      <circle cx="13.5" cy="16.5" r="2.2" fill="white" opacity=".9"/>
+      <circle cx="26.5" cy="16.5" r="2.2" fill="white" opacity=".9"/>
+      <path d="M12.5 27 C14.5 24 18 23 20 23 C22 23 25.5 24 27.5 27" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>
+    </symbol>
+    <symbol id="f2" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="currentColor"/>
+      <circle cx="13.5" cy="16.5" r="2.2" fill="white" opacity=".9"/>
+      <circle cx="26.5" cy="16.5" r="2.2" fill="white" opacity=".9"/>
+      <path d="M13.5 26.5 C15.5 24.5 18 23.8 20 23.8 C22 23.8 24.5 24.5 26.5 26.5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>
+    </symbol>
+    <symbol id="f3" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="currentColor"/>
+      <circle cx="13.5" cy="16.5" r="2.2" fill="white" opacity=".85"/>
+      <circle cx="26.5" cy="16.5" r="2.2" fill="white" opacity=".85"/>
+      <path d="M14 25.5 L26 25.5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/>
+    </symbol>
+    <symbol id="f4" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="currentColor"/>
+      <circle cx="13.5" cy="16.5" r="2.3" fill="white" opacity=".9"/>
+      <circle cx="26.5" cy="16.5" r="2.3" fill="white" opacity=".9"/>
+      <path d="M14 24 C16 26.5 18 27 20 27 C22 27 24 26.5 26 24" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>
+    </symbol>
+    <symbol id="f5" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="currentColor"/>
+      <path d="M11 16 C11.5 13.5 15.5 13.5 16 16" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".95"/>
+      <path d="M24 16 C24.5 13.5 28.5 13.5 29 16" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity=".95"/>
+      <path d="M12 23 C13.5 27.5 16.5 29 20 29 C23.5 29 26.5 27.5 28 23" fill="white" opacity=".95"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+(function(){
+
+  // ── Mood faces ──
+  var moods = [
+    {id:1, sym:'f1', color:'#E8654A', label:'Awful'},
+    {id:2, sym:'f2', color:'#F5A994', label:'Bad'},
+    {id:3, sym:'f3', color:'#DFCFBA', label:'Okay'},
+    {id:4, sym:'f4', color:'#A8D8B4', label:'Good'},
+    {id:5, sym:'f5', color:'#5DB87A', label:'Great'}
+  ];
+  var moodRow = document.getElementById('moodRow');
+  var selMood = null;
+  moods.forEach(function(m){
+    var div = document.createElement('div');
+    div.className = 'mface';
+    div.innerHTML = '<svg width="44" height="44" style="color:'+m.color+'"><use href="#'+m.sym+'"/></svg>';
+    div.addEventListener('click', function(){
+      document.querySelectorAll('.mface').forEach(function(f){ f.className='mface'; });
+      div.className = 'mface sel sel-'+m.id;
+      selMood = m;
+      document.getElementById('moodLabel').textContent = m.label + ' — logged.';
+      document.getElementById('moodLabel').style.color = m.color;
+    });
+    moodRow.appendChild(div);
+  });
+
+  // ── Checkbox demo (big cards) ──
+  var cb1 = document.getElementById('cb1');
+  var cb1State = false;
+  var s1 = document.getElementById('streak1');
+  cb1.addEventListener('click', function(){
+    cb1State = !cb1State;
+    if(cb1State){
+      cb1.className = 'checkbox pressable checked-mint';
+      document.getElementById('card1').style.boxShadow = '0 4px 16px rgba(93,184,122,.2), 0 1px 4px rgba(93,184,122,.1)';
+      s1.className = 'streak-inner rolling';
+      setTimeout(function(){ s1.textContent = '15'; s1.className = 'streak-inner'; }, 125);
+    } else {
+      cb1.className = 'checkbox pressable';
+      document.getElementById('card1').style.boxShadow = '';
+      s1.textContent = '14'; s1.className = 'streak-inner';
+    }
+  });
+
+  var cb2 = document.getElementById('cb2');
+  var cb2State = false;
+  cb2.addEventListener('click', function(){
+    cb2State = !cb2State;
+    if(cb2State){
+      cb2.className = 'checkbox pressable checked-coral';
+      document.getElementById('card2').style.boxShadow = '0 4px 16px rgba(232,101,74,.18), 0 1px 4px rgba(232,101,74,.08)';
+    } else {
+      cb2.className = 'checkbox pressable';
+      document.getElementById('card2').style.boxShadow = '';
+    }
+  });
+
+  // ── Phone demo completion ──
+  var phoneCompleted = [true, true, false];
+  var toast = document.getElementById('compToast');
+  var toastTimer = null;
+
+  function fireToast(msg){
+    document.getElementById('toastText').textContent = msg;
+    toast.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2500);
+  }
+
+  document.getElementById('pcirc3').addEventListener('click', function(){
+    phoneCompleted[2] = !phoneCompleted[2];
+    var card = document.getElementById('phcard3');
+    if(phoneCompleted[2]){
+      this.className = 'mcirc done-c';
+      card.className = 'mhc mhc-done pressable';
+      card.style.boxShadow = '0 3px 12px rgba(232,101,74,.18), 0 1px 3px rgba(232,101,74,.08)';
+      fireToast('3 for 3 today. Perfect.');
+      // Update ring
+      document.getElementById('ringArc').setAttribute('stroke-dasharray', '126 0');
+      document.getElementById('ringLabel').textContent = '3/3';
+    } else {
+      this.className = 'mcirc';
+      card.className = 'mhc mhc-rest pressable';
+      card.style.boxShadow = '';
+      document.getElementById('ringArc').setAttribute('stroke-dasharray', '84 42');
+      document.getElementById('ringLabel').textContent = '2/3';
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

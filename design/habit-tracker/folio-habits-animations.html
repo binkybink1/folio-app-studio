@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio Habits — Animation Examples</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --banana:#EEDCA7; --blueberry:#2D3E56; --blueberry-lt:#4A6080;
+  --caramel:#E7993F; --caramel-dk:#C47A25;
+  --today:#C97B30;
+  --mint:#5DB87A; --mint-lt:#A8D8B4; --mint-dk:#3A8A54;
+  --coral:#E8654A; --coral-lt:#F5A994; --coral-dk:#C04432;
+  --sun:#F5C842; --sun-dk:#D4A420;
+  --choc:#422B21; --choc-mid:#7A5C4A; --choc-soft:#B09A88;
+  --vanilla:#DFCFBA; --neutral:#EDE7DC; --canvas:#F5F0E8;
+  --on-dark:#EEDCA7; --on-dark-mid:#A8926A;
+  --e1:0 2px 8px rgba(66,43,33,.08),0 1px 2px rgba(66,43,33,.04);
+  --e2:0 4px 16px rgba(66,43,33,.11),0 1px 4px rgba(66,43,33,.06);
+  --e3:0 8px 28px rgba(66,43,33,.14),0 2px 6px rgba(66,43,33,.06);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --f:'Outfit',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#1C1C1E;font-family:var(--f);padding:40px 24px 80px;color:white;}
+.page{max-width:960px;margin:0 auto;}
+
+.pg-eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:8px;}
+.pg-title{font-size:38px;font-weight:700;letter-spacing:-.025em;line-height:1;margin-bottom:8px;}
+.pg-sub{font-size:14px;color:rgba(255,255,255,.45);max-width:520px;line-height:1.7;margin-bottom:48px;}
+
+.section{margin-bottom:56px;}
+.sec-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.sec-spec{font-size:11px;color:rgba(255,255,255,.25);font-family:monospace;}
+
+/* Demo stage */
+.demo-stage{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:20px;
+  padding:32px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:24px;
+}
+.demo-label{font-size:12px;color:rgba(255,255,255,.35);text-align:center;}
+
+/* Replay button */
+.replay-btn{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:100px;
+  padding:7px 18px;
+  font-family:var(--f);
+  font-size:12px;font-weight:600;
+  color:rgba(255,255,255,.55);
+  cursor:pointer;
+  transition:background .15s, color .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.replay-btn:hover{background:rgba(255,255,255,.13);color:white;}
+.replay-btn svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;}
+
+/* ─────────────────────────────────────────
+   ANIMATION 1 — CHECKBOX COMPLETION
+───────────────────────────────────────── */
+.anim-habit-card{
+  width:320px;height:76px;border-radius:16px;
+  background:white;
+  display:flex;align-items:center;overflow:hidden;
+  box-shadow:var(--e1);
+  transition:box-shadow .3s ease;
+}
+.anim-habit-card.completed{
+  box-shadow:0 4px 20px rgba(93,184,122,.22), 0 1px 4px rgba(93,184,122,.1);
+}
+.ahc-bar{width:5px;height:100%;background:var(--mint);flex-shrink:0;}
+.ahc-inner{flex:1;padding:0 14px;}
+.ahc-name{font-size:15px;font-weight:600;color:var(--choc);}
+.ahc-streak{font-size:11px;font-weight:500;color:var(--caramel);margin-top:3px;display:flex;align-items:center;gap:4px;}
+
+/* Streak number odometer */
+.streak-odometer{
+  display:inline-block;overflow:hidden;height:14px;vertical-align:bottom;
+}
+.odometer-inner{
+  display:inline-block;line-height:14px;
+  transition:transform .22s cubic-bezier(.4,0,.2,1);
+}
+
+/* Checkbox */
+.anim-checkbox{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid var(--neutral);
+  display:flex;align-items:center;justify-content:center;
+  margin-right:12px;cursor:pointer;
+  transition:border-color .2s, background .2s;
+  position:relative;flex-shrink:0;
+}
+.anim-checkbox.animating{
+  border-color:var(--mint);background:var(--mint);
+  animation:cbPop .45s var(--spring) forwards, cbRipple .7s ease forwards;
+}
+@keyframes cbPop{
+  0%{transform:scale(1);}
+  35%{transform:scale(1.3);}
+  65%{transform:scale(.92);}
+  100%{transform:scale(1);}
+}
+@keyframes cbRipple{
+  0%{box-shadow:0 0 0 0 rgba(93,184,122,.55);}
+  100%{box-shadow:0 0 0 14px rgba(93,184,122,0);}
+}
+
+/* Checkmark draw animation */
+.checkmark-path{
+  position:absolute;
+  width:12px;height:7px;
+  border-left:2.5px solid transparent;
+  border-bottom:2.5px solid transparent;
+  transform:translateY(-1.5px) rotate(-45deg) scale(0);
+  transform-origin:center;
+  transition:transform .22s var(--spring) .1s, border-color .1s .1s;
+}
+.anim-checkbox.animating .checkmark-path{
+  border-color:white;
+  transform:translateY(-1.5px) rotate(-45deg) scale(1);
+}
+
+/* Completion flash on card row */
+.completion-flash{
+  position:absolute;inset:0;
+  background:rgba(93,184,122,.08);
+  border-radius:16px;
+  opacity:0;pointer-events:none;
+}
+.completion-flash.flash{
+  animation:flashIn .5s ease forwards;
+}
+@keyframes flashIn{
+  0%{opacity:0;}30%{opacity:1;}100%{opacity:0;}
+}
+
+/* ─────────────────────────────────────────
+   ANIMATION 2 — HEATMAP DOT POP
+───────────────────────────────────────── */
+.heatmap-grid{
+  display:flex;flex-direction:row;gap:4px;
+}
+.hm-col{display:flex;flex-direction:column;gap:4px;}
+.hm-dot{
+  width:12px;height:12px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  cursor:pointer;
+  transform-origin:center;
+  transition:transform .05s;
+}
+.hm-dot:hover{transform:scale(1.2);}
+.hm-dot.s1{background:rgba(93,184,122,.22);}
+.hm-dot.s2{background:rgba(93,184,122,.48);}
+.hm-dot.s3{background:rgba(93,184,122,.78);}
+.hm-dot.s4{background:var(--mint);}
+.hm-dot.today{outline:2.5px solid var(--caramel);outline-offset:2px;}
+.hm-dot.ms{box-shadow:0 0 0 3px rgba(245,200,66,.6);}
+
+.hm-dot.popping{
+  animation:dotPop .35s var(--spring) forwards;
+}
+@keyframes dotPop{
+  0%{transform:scale(0);opacity:0;}
+  60%{transform:scale(1.35);}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* ─────────────────────────────────────────
+   ANIMATION 3 — SCREEN TRANSITION
+───────────────────────────────────────── */
+.screen-transition-demo{
+  position:relative;overflow:hidden;
+  width:280px;height:200px;border-radius:20px;
+}
+.st-screen{
+  position:absolute;inset:0;
+  border-radius:20px;
+  display:flex;flex-direction:column;
+  transition:transform .32s cubic-bezier(.4,0,.2,1), opacity .28s ease;
+}
+.st-screen.out-left{transform:translateX(-100%);opacity:0;}
+.st-screen.in-right{transform:translateX(100%);opacity:0;}
+.st-screen.active{transform:translateX(0);opacity:1;}
+
+.st-header{height:56px;display:flex;align-items:flex-end;padding:0 16px 10px;font-size:14px;font-weight:700;}
+.st-body{flex:1;padding:12px 16px;}
+.st-card{background:rgba(255,255,255,.15);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.st-card-name{font-size:11px;font-weight:600;}
+.st-card-sub{font-size:9px;opacity:.65;margin-top:2px;}
+
+/* ─────────────────────────────────────────
+   ANIMATION 4 — MILESTONE COUNTER
+───────────────────────────────────────── */
+.milestone-demo{
+  background:var(--blueberry);
+  border-radius:24px;
+  padding:36px 40px;
+  text-align:center;
+  min-width:240px;
+  position:relative;
+  overflow:hidden;
+}
+.ms-ring{
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(245,200,66,.12);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+  position:relative;
+}
+.ms-ring::after{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1.5px solid rgba(245,200,66,0);
+  transition:border-color .3s;
+}
+.ms-ring.pulsing::after{
+  animation:ringPulse .8s ease forwards;
+}
+@keyframes ringPulse{
+  0%{border-color:rgba(245,200,66,.6);transform:scale(1);}
+  100%{border-color:rgba(245,200,66,0);transform:scale(1.25);}
+}
+.ms-counter{
+  font-size:52px;font-weight:700;letter-spacing:-.04em;
+  color:var(--sun);line-height:1;
+}
+.ms-day-lbl{
+  font-size:9px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(245,200,66,.5);
+  margin-bottom:14px;
+}
+.ms-headline{font-size:22px;font-weight:700;color:var(--banana);letter-spacing:-.02em;margin-bottom:6px;}
+.ms-copy{font-size:12px;color:var(--on-dark-mid);line-height:1.6;margin-bottom:20px;max-width:200px;margin-left:auto;margin-right:auto;}
+
+/* ─────────────────────────────────────────
+   ANIMATION 5 — CARD SPRING PRESS
+───────────────────────────────────────── */
+.spring-demo-row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.spring-card{
+  width:140px;border-radius:16px;
+  padding:18px;cursor:pointer;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s var(--spring), box-shadow .12s ease;
+}
+.spring-card:active{transform:scale(.95);}
+.sc-caramel{
+  background:var(--caramel);
+  box-shadow:0 8px 24px rgba(201,123,48,.38), 0 2px 6px rgba(201,123,48,.2);
+}
+.sc-caramel:active{box-shadow:0 2px 8px rgba(201,123,48,.28);}
+.sc-mint{
+  background:var(--mint);
+  box-shadow:0 8px 24px rgba(58,138,84,.35), 0 2px 6px rgba(58,138,84,.18);
+}
+.sc-mint:active{box-shadow:0 2px 8px rgba(58,138,84,.25);}
+.sc-blueberry{
+  background:var(--blueberry);
+  box-shadow:0 8px 24px rgba(45,62,86,.45), 0 2px 6px rgba(45,62,86,.22);
+}
+.sc-blueberry:active{box-shadow:0 2px 8px rgba(45,62,86,.3);}
+.sc-icon{margin-bottom:10px;}
+.sc-icon svg{width:22px;height:22px;stroke:rgba(255,255,255,.7);stroke-width:1.8;fill:none;}
+.sc-name{font-size:13px;font-weight:600;color:white;margin-bottom:3px;}
+.sc-sub{font-size:10px;color:rgba(255,255,255,.55);}
+
+/* Spring overshoot demo — explicit JS-driven */
+.spring-target{
+  width:64px;height:64px;border-radius:16px;
+  background:var(--caramel);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(201,123,48,.38);
+  cursor:pointer;
+  will-change:transform;
+}
+.spring-target svg{width:24px;height:24px;stroke:white;stroke-width:1.8;fill:none;}
+
+/* ─────────────────────────────────────────
+   ANIMATION 6 — TOAST ENTRANCE
+───────────────────────────────────────── */
+.toast-demo-area{
+  position:relative;
+  width:340px;height:100px;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.anim-toast{
+  width:320px;height:52px;
+  border-radius:14px;
+  display:flex;align-items:center;
+  padding:0 16px;gap:10px;
+  font-size:13px;font-weight:600;
+  position:absolute;bottom:0;
+  opacity:0;
+  transform:translateY(20px) scale(.95);
+  pointer-events:none;
+}
+.anim-toast.showing{
+  animation:toastIn .4s var(--spring) forwards;
+  pointer-events:all;
+}
+.anim-toast.hiding{
+  animation:toastOut .25s ease forwards;
+}
+@keyframes toastIn{
+  0%{opacity:0;transform:translateY(20px) scale(.95);}
+  100%{opacity:1;transform:translateY(0) scale(1);}
+}
+@keyframes toastOut{
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  100%{opacity:0;transform:translateY(8px) scale(.97);}
+}
+.toast-sun{background:var(--sun);color:var(--choc);box-shadow:0 6px 20px rgba(212,164,32,.45);}
+.toast-dark{background:var(--blueberry);color:var(--banana);box-shadow:0 6px 20px rgba(45,62,86,.4);}
+.toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ─────────────────────────────────────────
+   ANIMATION 7 — ONBOARDING SCREEN ENTER
+───────────────────────────────────────── */
+.ob-demo{
+  background:var(--canvas);
+  border-radius:20px;
+  padding:28px 24px;
+  width:280px;
+  overflow:hidden;
+  position:relative;
+}
+.ob-item{
+  opacity:0;
+  transform:translateY(18px);
+}
+.ob-item.entered{
+  animation:obEnter .45s var(--spring) forwards;
+}
+@keyframes obEnter{
+  0%{opacity:0;transform:translateY(18px);}
+  100%{opacity:1;transform:translateY(0);}
+}
+.ob-eyebrow{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--choc-soft);margin-bottom:10px;}
+.ob-h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--choc);line-height:1.15;margin-bottom:10px;}
+.ob-sub{font-size:13px;color:var(--choc-mid);line-height:1.65;margin-bottom:20px;}
+.ob-card{background:white;border-radius:14px;padding:14px;box-shadow:var(--e1);margin-bottom:10px;}
+.ob-card-name{font-size:13px;font-weight:600;color:var(--choc);}
+.ob-card-sub{font-size:11px;color:var(--choc-soft);margin-top:2px;}
+.ob-btn{height:48px;background:var(--caramel);border-radius:100px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;box-shadow:0 8px 20px rgba(201,123,48,.38);cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="pg-eyebrow">Folio Habits · Animation System</div>
+  <h1 class="pg-title">Motion &amp; Animation</h1>
+  <p class="pg-sub">Every animation has a job. Click the replay buttons to run them again. The spec is next to each one.</p>
+
+  <!-- 1. CHECKBOX COMPLETION -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">01 &nbsp; Habit completion</p>
+      <span class="sec-spec">400ms · spring(.34,1.56,.64,1) · + ripple + streak roll</span>
+    </div>
+    <div class="demo-stage">
+      <div style="position:relative;">
+        <div class="anim-habit-card" id="habitCard">
+          <div class="completion-flash" id="cardFlash"></div>
+          <div class="ahc-bar"></div>
+          <div class="ahc-inner">
+            <div class="ahc-name">Morning Run</div>
+            <div class="ahc-streak">
+              <span class="streak-odometer">
+                <span class="odometer-inner" id="streakNum">14</span>
+              </span>
+              -day streak
+            </div>
+          </div>
+          <div class="anim-checkbox" id="animCb">
+            <span class="checkmark-path"></span>
+          </div>
+        </div>
+      </div>
+      <div class="demo-label" id="cbStatus">Tap the checkbox — or use replay</div>
+      <button class="replay-btn" id="replayCb">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        Replay
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. HEATMAP DOT FILL -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">02 &nbsp; Heatmap dot fill</p>
+      <span class="sec-spec">350ms · spring overshoot · staggered on load</span>
+    </div>
+    <div class="demo-stage">
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="demo-label">Dots stagger in on load. Click any empty dot to fill it.</div>
+      <button class="replay-btn" id="replayHeatmap">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        Replay
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. SCREEN TRANSITION -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">03 &nbsp; Screen transition</p>
+      <span class="sec-spec">320ms · cubic-bezier(.4,0,.2,1) · slide + fade</span>
+    </div>
+    <div class="demo-stage">
+      <div class="screen-transition-demo" id="stDemo">
+
+        <div class="st-screen active" id="stToday" style="background:var(--today);">
+          <div class="st-header" style="color:white;">Today</div>
+          <div class="st-body">
+            <div class="st-card">
+              <div class="st-card-name" style="color:white;">Morning Run</div>
+              <div class="st-card-sub" style="color:rgba(255,255,255,.6);">14-day streak</div>
+            </div>
+            <div class="st-card">
+              <div class="st-card-name" style="color:white;">Read 20 pages</div>
+              <div class="st-card-sub" style="color:rgba(255,255,255,.6);">7-day streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-screen in-right" id="stHabits" style="background:var(--blueberry);">
+          <div class="st-header" style="color:var(--banana);">Habits</div>
+          <div class="st-body">
+            <div class="st-card">
+              <div class="st-card-name" style="color:var(--banana);">Morning Run</div>
+              <div class="st-card-sub" style="color:var(--on-dark-mid);">Build · Active</div>
+            </div>
+            <div class="st-card">
+              <div class="st-card-name" style="color:var(--banana);">No social media</div>
+              <div class="st-card-sub" style="color:var(--on-dark-mid);">Break · Active</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-screen in-right" id="stStats" style="background:var(--mint);">
+          <div class="st-header" style="color:white;">Stats</div>
+          <div class="st-body">
+            <div class="st-card">
+              <div class="st-card-name" style="color:var(--choc);">Completion rate</div>
+              <div class="st-card-sub" style="color:var(--choc-mid);">87% this week</div>
+            </div>
+            <div class="st-card">
+              <div class="st-card-name" style="color:var(--choc);">Best streak</div>
+              <div class="st-card-sub" style="color:var(--choc-mid);">21 days</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Nav tabs to trigger transition -->
+      <div style="display:flex;gap:6px;">
+        <button class="replay-btn st-tab" data-screen="stToday" style="border-color:rgba(201,123,48,.4);color:rgba(201,123,48,.8);">Today</button>
+        <button class="replay-btn st-tab" data-screen="stHabits">Habits</button>
+        <button class="replay-btn st-tab" data-screen="stStats">Stats</button>
+      </div>
+      <div class="demo-label">Tap each tab to see the screen slide transition</div>
+    </div>
+  </div>
+
+  <!-- 4. MILESTONE COUNTER -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">04 &nbsp; Milestone counter</p>
+      <span class="sec-spec">800ms count · ease-out · spring land · ring pulse</span>
+    </div>
+    <div class="demo-stage">
+      <div class="milestone-demo">
+        <div class="ms-ring" id="msRing">
+          <div class="ms-counter" id="msCounter">0</div>
+        </div>
+        <div class="ms-day-lbl">Days</div>
+        <div class="ms-headline" id="msHeadline" style="opacity:0;transition:opacity .3s;">Habit formed.</div>
+        <div class="ms-copy" id="msCopy" style="opacity:0;transition:opacity .3s .15s;">Science says 66 days locks in automatic behavior. You made it.</div>
+        <button class="replay-btn" id="replayMs" style="margin:0 auto;">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+          Replay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. CARD SPRING PRESS -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">05 &nbsp; Card spring press</p>
+      <span class="sec-spec">120ms press · 200ms release · scale .95 + shadow compress</span>
+    </div>
+    <div class="demo-stage">
+      <div class="spring-demo-row">
+        <div class="spring-card sc-caramel" style="user-select:none;">
+          <div class="sc-icon">
+            <svg viewBox="0 0 24 24"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+          </div>
+          <div class="sc-name">Morning Run</div>
+          <div class="sc-sub">14-day streak</div>
+        </div>
+        <div class="spring-card sc-mint" style="user-select:none;">
+          <div class="sc-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div class="sc-name">Read 20 pages</div>
+          <div class="sc-sub">7-day streak</div>
+        </div>
+        <div class="spring-card sc-blueberry" style="user-select:none;">
+          <div class="sc-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+          </div>
+          <div class="sc-name">No social media</div>
+          <div class="sc-sub">3-day streak</div>
+        </div>
+      </div>
+      <div class="demo-label">Press and hold each card to feel the spring compression</div>
+    </div>
+  </div>
+
+  <!-- 6. TOAST ENTRANCE -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">06 &nbsp; Toast notifications</p>
+      <span class="sec-spec">400ms enter · spring · 250ms exit · auto-dismiss 2.5s</span>
+    </div>
+    <div class="demo-stage">
+      <div class="toast-demo-area">
+        <div class="anim-toast toast-sun" id="toastSun">
+          <div class="toast-dot" style="background:var(--caramel);"></div>
+          <span>14-day streak! Keep going.</span>
+        </div>
+        <div class="anim-toast toast-dark" id="toastDark">
+          <div class="toast-dot" style="background:var(--sun);"></div>
+          <span>Morning Run complete.</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="replay-btn" id="showToastSun">Delight toast</button>
+        <button class="replay-btn" id="showToastDark">Completion toast</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. STAGGERED SCREEN ENTER -->
+  <div class="section">
+    <div class="sec-header">
+      <p class="sec-t">07 &nbsp; Staggered content entrance</p>
+      <span class="sec-spec">45ms stagger · 450ms per item · spring ease · used on all screens</span>
+    </div>
+    <div class="demo-stage">
+      <div class="ob-demo" id="obDemo">
+        <div class="ob-item ob-eyebrow" id="ob0">Pick your first habit</div>
+        <div class="ob-item ob-h1" id="ob1">What do you<br>want to build?</div>
+        <div class="ob-item ob-sub" id="ob2">Start with one. You can add more later.</div>
+        <div class="ob-item ob-card" id="ob3">
+          <div class="ob-card-name">Morning Run</div>
+          <div class="ob-card-sub">Move before the day starts</div>
+        </div>
+        <div class="ob-item ob-card" id="ob4">
+          <div class="ob-card-name">Read 20 pages</div>
+          <div class="ob-card-sub">Books, not feeds</div>
+        </div>
+        <div class="ob-item ob-card" id="ob5">
+          <div class="ob-card-name">Meditate</div>
+          <div class="ob-card-sub">10 minutes of quiet</div>
+        </div>
+        <div class="ob-item ob-btn" id="ob6">This is the one</div>
+      </div>
+      <button class="replay-btn" id="replayOb">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        Replay
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  // ── 1. Checkbox completion ──
+  var cb = document.getElementById('animCb');
+  var card = document.getElementById('habitCard');
+  var flash = document.getElementById('cardFlash');
+  var sNum = document.getElementById('streakNum');
+  var cbStatus = document.getElementById('cbStatus');
+  var cbDone = false;
+  var cbRunning = false;
+
+  function runCheckbox(){
+    if(cbRunning) return;
+    cbRunning = true;
+    cbDone = !cbDone;
+    if(cbDone){
+      cb.classList.add('animating');
+      card.classList.add('completed');
+      flash.classList.add('flash');
+      // Streak roll
+      setTimeout(function(){
+        sNum.style.transform = 'translateY(-100%)';
+        setTimeout(function(){
+          sNum.textContent = '15';
+          sNum.style.transition = 'none';
+          sNum.style.transform = 'translateY(100%)';
+          setTimeout(function(){
+            sNum.style.transition = 'transform .22s cubic-bezier(.4,0,.2,1)';
+            sNum.style.transform = 'translateY(0)';
+          }, 20);
+        }, 110);
+      }, 150);
+      cbStatus.textContent = 'Done. 15-day streak.';
+      setTimeout(function(){
+        flash.classList.remove('flash');
+        cbRunning = false;
+      }, 700);
+    } else {
+      cb.classList.remove('animating');
+      card.classList.remove('completed');
+      sNum.textContent = '14';
+      sNum.style.transform = 'translateY(0)';
+      cbStatus.textContent = 'Tap the checkbox — or use replay';
+      cbRunning = false;
+    }
+  }
+
+  cb.addEventListener('click', function(){ cbDone = !cbDone; cbDone = !cbDone; runCheckbox(); });
+
+  document.getElementById('replayCb').addEventListener('click', function(){
+    if(cbDone){ cbDone = true; } else { cbDone = false; }
+    cbDone = false; cbRunning = false;
+    cb.classList.remove('animating');
+    card.classList.remove('completed');
+    sNum.textContent = '14';
+    sNum.style.transition = 'none';
+    sNum.style.transform = 'translateY(0)';
+    setTimeout(function(){
+      sNum.style.transition = '';
+      cbDone = false;
+      runCheckbox();
+    }, 100);
+  });
+
+  // ── 2. Heatmap ──
+  var hg = document.getElementById('heatmapGrid');
+  var levels = ['','','s1','s2','s3','s4'];
+  var weights = [0.08,0.1,0.18,0.25,0.22,0.17];
+  var cols = 10; var rows = 7;
+  var todayCol = 8; var todayRow = 3;
+  var msCol = 3; var msRow = 2;
+  var dotEls = [];
+
+  function buildHeatmap(){
+    hg.innerHTML = '';
+    dotEls = [];
+    for(var c=0;c<cols;c++){
+      var col = document.createElement('div');
+      col.className = 'hm-col';
+      var colDots = [];
+      for(var r=0;r<rows;r++){
+        var d = document.createElement('div');
+        d.className = 'hm-dot';
+        // Random level but deterministic
+        var seed = (c*7+r)*1637+42;
+        var rand = (seed%100)/100;
+        var cum=0, lv='';
+        for(var i=0;i<weights.length;i++){cum+=weights[i];if(rand<cum){lv=levels[i];break;}}
+        if(c===todayCol&&r===todayRow){lv='today s4';}
+        if(c===msCol&&r===msRow){lv='ms s4';}
+        d.dataset.level = lv;
+        d.dataset.col = c;
+        d.dataset.row = r;
+        // Click to fill empty dot
+        (function(dot,lvl){
+          dot.addEventListener('click', function(){
+            if(!dot.dataset.filled && !dot.className.includes('s')){
+              dot.classList.add('s3','popping');
+              dot.dataset.filled = '1';
+              setTimeout(function(){dot.classList.remove('popping');},400);
+            }
+          });
+        })(d, lv);
+        col.appendChild(d);
+        colDots.push(d);
+      }
+      hg.appendChild(col);
+      dotEls.push(colDots);
+    }
+  }
+
+  function animateHeatmap(){
+    buildHeatmap();
+    var allDots = [];
+    for(var c=0;c<cols;c++){
+      for(var r=0;r<rows;r++){
+        allDots.push({el:dotEls[c][r], lv:dotEls[c][r].dataset.level, delay:(c*7+r)*18});
+      }
+    }
+    allDots.forEach(function(item){
+      if(!item.lv) return;
+      setTimeout(function(){
+        item.el.className = 'hm-dot ' + item.lv + ' popping';
+        setTimeout(function(){ item.el.classList.remove('popping'); }, 400);
+      }, item.delay);
+    });
+  }
+
+  document.getElementById('replayHeatmap').addEventListener('click', animateHeatmap);
+  setTimeout(animateHeatmap, 400);
+
+  // ── 3. Screen transition ──
+  var screens = ['stToday','stHabits','stStats'];
+  var currentSt = 0;
+  var stRunning = false;
+
+  document.querySelectorAll('.st-tab').forEach(function(tab, idx){
+    tab.addEventListener('click', function(){
+      if(stRunning) return;
+      var targetId = tab.dataset.screen;
+      var targetIdx = screens.indexOf(targetId);
+      if(targetIdx === currentSt) return;
+      stRunning = true;
+      var curr = document.getElementById(screens[currentSt]);
+      var next = document.getElementById(targetId);
+      var goRight = targetIdx > currentSt;
+      curr.classList.remove('active');
+      curr.classList.add(goRight ? 'out-left' : 'in-right');
+      next.classList.remove(goRight ? 'in-right' : 'out-left');
+      next.classList.add('active');
+      currentSt = targetIdx;
+      setTimeout(function(){
+        curr.className = 'st-screen ' + (goRight ? 'in-right' : 'out-left');
+        stRunning = false;
+      }, 350);
+    });
+  });
+
+  // ── 4. Milestone counter ──
+  var msCounter = document.getElementById('msCounter');
+  var msRing = document.getElementById('msRing');
+  var msHeadline = document.getElementById('msHeadline');
+  var msCopy = document.getElementById('msCopy');
+  var msRunning = false;
+
+  function runMilestone(){
+    if(msRunning) return;
+    msRunning = true;
+    msCounter.textContent = '0';
+    msHeadline.style.opacity = '0';
+    msCopy.style.opacity = '0';
+    msRing.classList.remove('pulsing');
+
+    var target = 66;
+    var duration = 900;
+    var start = null;
+
+    function easeOut(t){ return 1 - Math.pow(1-t, 3); }
+
+    function tick(ts){
+      if(!start) start = ts;
+      var elapsed = ts - start;
+      var progress = Math.min(elapsed / duration, 1);
+      var val = Math.round(easeOut(progress) * target);
+      msCounter.textContent = val;
+      if(progress < 1){
+        requestAnimationFrame(tick);
+      } else {
+        msCounter.textContent = target;
+        msRing.classList.add('pulsing');
+        setTimeout(function(){ msHeadline.style.opacity = '1'; }, 100);
+        setTimeout(function(){ msCopy.style.opacity = '1'; }, 250);
+        setTimeout(function(){ msRunning = false; }, 1200);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.getElementById('replayMs').addEventListener('click', runMilestone);
+  setTimeout(runMilestone, 600);
+
+  // ── 6. Toast ──
+  function showToast(id, duration){
+    var t = document.getElementById(id);
+    // Hide any showing toasts
+    document.querySelectorAll('.anim-toast').forEach(function(el){
+      el.classList.remove('showing','hiding');
+    });
+    setTimeout(function(){
+      t.classList.add('showing');
+      setTimeout(function(){
+        t.classList.remove('showing');
+        t.classList.add('hiding');
+        setTimeout(function(){ t.classList.remove('hiding'); }, 300);
+      }, duration || 2500);
+    }, 50);
+  }
+
+  document.getElementById('showToastSun').addEventListener('click', function(){ showToast('toastSun'); });
+  document.getElementById('showToastDark').addEventListener('click', function(){ showToast('toastDark'); });
+
+  // ── 7. Staggered entrance ──
+  var obItems = document.querySelectorAll('#obDemo .ob-item');
+  var obRunning = false;
+
+  function runObEnter(){
+    if(obRunning) return;
+    obRunning = true;
+    obItems.forEach(function(el){ el.classList.remove('entered'); el.style.animation = 'none'; });
+    setTimeout(function(){
+      obItems.forEach(function(el, i){
+        setTimeout(function(){
+          el.style.animation = '';
+          el.classList.add('entered');
+          el.style.animationDelay = '0s';
+        }, i * 60);
+      });
+      setTimeout(function(){ obRunning = false; }, obItems.length * 60 + 500);
+    }, 50);
+  }
+
+  document.getElementById('replayOb').addEventListener('click', runObEnter);
+  setTimeout(runObEnter, 300);
+
+})();
+</script>
+</body>
+</html>

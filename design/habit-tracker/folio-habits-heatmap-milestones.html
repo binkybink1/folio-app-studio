@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio Habits — Heatmap &amp; Milestones</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --banana:      #EEDCA7;
+  --blueberry:   #2D3E56;
+  --blueberry-lt:#4A6080;
+  --caramel:     #E7993F;
+  --caramel-dk:  #C47A25;
+  --caramel-lt:  #F5C474;
+  --today-skin:  #C97B30;
+  --mint:        #5DB87A;
+  --mint-lt:     #A8D8B4;
+  --mint-dk:     #3A8A54;
+  --coral:       #E8654A;
+  --coral-lt:    #F5A994;
+  --sun:         #F5C842;
+  --sun-dk:      #D4A420;
+  --choc:        #422B21;
+  --choc-mid:    #7A5C4A;
+  --choc-soft:   #B09A88;
+  --vanilla:     #DFCFBA;
+  --neutral:     #EDE7DC;
+  --canvas:      #F5F0E8;
+  --surface:     #FFFFFF;
+  --on-dark:     #EEDCA7;
+  --on-dark-mid: #A8926A;
+  --f: 'Outfit', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--canvas); font-family: var(--f); color: var(--choc); }
+.page { max-width: 960px; margin: 0 auto; padding: 48px 32px 100px; }
+
+/* Header */
+.pg-header { margin-bottom: 56px; }
+.pg-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 10px; }
+.pg-title { font-size: 42px; font-weight: 700; letter-spacing: -0.025em; color: var(--choc); line-height: 1; margin-bottom: 10px; }
+.pg-sub { font-size: 14px; color: var(--choc-mid); max-width: 520px; line-height: 1.7; }
+
+.section { margin-bottom: 64px; }
+.sec-t { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--choc-soft); padding-bottom: 14px; border-bottom: 1px solid var(--neutral); margin-bottom: 28px; }
+
+/* ── DOT STATE REFERENCE ── */
+.dot-states { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.dot-group { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dot-label { font-size: 11px; color: var(--choc-soft); text-align: center; max-width: 80px; }
+.dot { width: 16px; height: 16px; border-radius: 50%; }
+.dot-empty   { background: var(--neutral); }
+.dot-future  { background: var(--neutral); opacity: 0.4; border: 1px dashed var(--choc-soft); }
+.dot-d1      { background: rgba(93,184,122,0.25); }
+.dot-d2      { background: rgba(93,184,122,0.55); }
+.dot-d3      { background: rgba(93,184,122,0.80); }
+.dot-d4      { background: var(--mint); }
+.dot-mood    { background: var(--mint); box-shadow: 0 0 0 3px rgba(245,200,66,0.55); }
+.dot-milestone { background: var(--sun); box-shadow: 0 0 0 3px rgba(245,200,66,0.4); }
+.dot-today   { background: var(--mint); box-shadow: 0 0 0 3px rgba(93,184,122,0.35); outline: 2px solid var(--mint-dk); outline-offset: 2px; }
+.dot-missed  { background: rgba(232,101,74,0.25); }
+
+/* Dot scale reference */
+.dot-scale { display: flex; align-items: center; gap: 6px; margin-top: 20px; flex-wrap: wrap; }
+.ds-label { font-size: 11px; color: var(--choc-soft); margin-right: 4px; }
+.dot-sm { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ── HEATMAP GRID ── */
+.heatmap-container {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1.5px solid var(--neutral);
+  padding: 24px;
+  position: relative;
+}
+.hm-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.hm-title { font-size: 15px; font-weight: 700; color: var(--choc); }
+.hm-range { font-size: 11px; font-weight: 500; color: var(--choc-soft); }
+
+/* Day-of-week labels */
+.hm-grid-wrap { display: flex; gap: 6px; }
+.hm-dow-labels {
+  display: flex; flex-direction: column;
+  gap: 4px; padding-top: 2px;
+}
+.dow { font-size: 9px; font-weight: 600; color: var(--choc-soft); width: 16px; height: 10px; line-height: 10px; text-align: right; }
+.dow.blank { opacity: 0; }
+
+/* The actual dot grid */
+.hm-grid {
+  display: flex; flex-direction: row; gap: 4px; flex: 1;
+}
+.hm-col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.hm-col-label { font-size: 8px; font-weight: 600; color: var(--choc-soft); height: 12px; line-height: 12px; margin-bottom: 2px; }
+
+.hm-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  cursor: pointer; transition: transform 0.12s ease;
+  position: relative; flex-shrink: 0;
+}
+.hm-dot:hover { transform: scale(1.4); }
+.hm-dot.empty   { background: var(--neutral); }
+.hm-dot.future  { background: var(--neutral); opacity: 0.3; cursor: default; }
+.hm-dot.future:hover { transform: none; }
+.hm-dot.s1      { background: rgba(93,184,122,0.28); }
+.hm-dot.s2      { background: rgba(93,184,122,0.55); }
+.hm-dot.s3      { background: rgba(93,184,122,0.82); }
+.hm-dot.s4      { background: var(--mint); }
+.hm-dot.missed  { background: rgba(232,101,74,0.22); }
+.hm-dot.milestone-dot { box-shadow: 0 0 0 2.5px rgba(245,200,66,0.7); }
+.hm-dot.today-dot { outline: 2px solid var(--caramel); outline-offset: 2px; }
+
+/* Milestone markers below grid */
+.hm-milestones {
+  display: flex; gap: 4px; margin-top: 10px;
+  padding-left: 22px; /* align with grid */
+}
+.ms-marker {
+  flex: 1; height: 3px; border-radius: 2px; background: var(--neutral);
+  position: relative;
+}
+.ms-marker.reached { background: var(--sun); }
+.ms-marker-label {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  font-size: 8px; font-weight: 700; color: var(--sun-dk);
+  white-space: nowrap;
+}
+
+/* Legend */
+.hm-legend {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 16px; flex-wrap: wrap;
+}
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--choc-soft); }
+.leg-dot  { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── POPOVER ── */
+.popover-demo {
+  display: flex; flex-wrap: wrap; gap: 20px; margin-top: 24px; align-items: flex-start;
+}
+.popover {
+  background: var(--blueberry);
+  border-radius: 14px;
+  padding: 14px 16px;
+  width: 200px;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(45,62,86,0.25);
+}
+.popover::after {
+  content: '';
+  position: absolute;
+  bottom: -7px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 7px solid var(--blueberry);
+}
+.pop-date { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-dark-mid); margin-bottom: 10px; }
+.pop-status { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pop-check { width: 22px; height: 22px; border-radius: 50%; background: var(--mint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pop-check::after { content: ''; width: 8px; height: 5px; border-left: 2px solid white; border-bottom: 2px solid white; transform: translateY(-1px) rotate(-45deg); display: block; }
+.pop-habit { font-size: 13px; font-weight: 600; color: var(--banana); }
+.pop-divider { height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 10px; }
+.pop-mood-row { display: flex; align-items: center; justify-content: space-between; }
+.pop-mood-label { font-size: 10px; color: var(--on-dark-mid); }
+.pop-face { font-size: 18px; }
+.pop-note { font-size: 11px; color: var(--on-dark-mid); margin-top: 8px; font-style: italic; line-height: 1.5; }
+
+/* Missed day popover */
+.popover-missed { background: var(--coral); }
+.popover-missed::after { border-top-color: var(--coral); }
+.pop-x { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; color: white; font-weight: 700; }
+
+/* Future day */
+.popover-future { background: var(--neutral); }
+.popover-future::after { border-top-color: var(--neutral); }
+
+/* ── MILESTONE SYSTEM ── */
+.milestone-row { display: flex; flex-wrap: wrap; gap: 16px; }
+
+.ms-card {
+  border-radius: 20px; padding: 24px 20px; text-align: center;
+  width: 172px; position: relative; overflow: hidden;
+}
+.ms-1   { background: var(--caramel); }
+.ms-7   { background: var(--mint); }
+.ms-21  { background: var(--blueberry); }
+.ms-66  { background: var(--blueberry); }
+.ms-100 { background: var(--choc); }
+
+.ms-num {
+  font-size: 64px; font-weight: 700; letter-spacing: -0.04em;
+  line-height: 1; margin-bottom: 2px;
+}
+.ms-1   .ms-num { color: white; }
+.ms-7   .ms-num { color: white; }
+.ms-21  .ms-num { color: var(--banana); }
+.ms-66  .ms-num { color: var(--sun); }
+.ms-100 .ms-num { color: var(--sun); }
+
+.ms-days-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.ms-1   .ms-days-lbl { color: rgba(255,255,255,0.65); }
+.ms-7   .ms-days-lbl { color: rgba(255,255,255,0.65); }
+.ms-21  .ms-days-lbl { color: var(--on-dark-mid); }
+.ms-66  .ms-days-lbl { color: rgba(245,200,66,0.6); }
+.ms-100 .ms-days-lbl { color: rgba(245,200,66,0.6); }
+
+.ms-headline {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+  margin-bottom: 6px; line-height: 1.2;
+}
+.ms-1   .ms-headline { color: white; }
+.ms-7   .ms-headline { color: white; }
+.ms-21  .ms-headline { color: var(--banana); }
+.ms-66  .ms-headline { color: var(--banana); }
+.ms-100 .ms-headline { color: var(--banana); }
+
+.ms-copy {
+  font-size: 11px; line-height: 1.55;
+}
+.ms-1   .ms-copy { color: rgba(255,255,255,0.7); }
+.ms-7   .ms-copy { color: rgba(255,255,255,0.7); }
+.ms-21  .ms-copy { color: var(--on-dark-mid); }
+.ms-66  .ms-copy { color: var(--on-dark-mid); }
+.ms-100 .ms-copy { color: var(--on-dark-mid); }
+
+.ms-icon {
+  font-size: 28px; margin-bottom: 10px; display: block;
+  line-height: 1;
+}
+
+/* Milestone CTA */
+.ms-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 38px; border-radius: 100px; width: 100%;
+  font-family: var(--f); font-size: 12px; font-weight: 700;
+  border: none; cursor: pointer; margin-top: 14px;
+}
+.ms-1  .ms-btn, .ms-7 .ms-btn { background: rgba(255,255,255,0.22); color: white; }
+.ms-21 .ms-btn { background: rgba(238,220,167,0.15); color: var(--banana); }
+.ms-66 .ms-btn { background: var(--sun); color: var(--choc); }
+.ms-100 .ms-btn { background: var(--sun); color: var(--choc); }
+
+/* Upcoming milestone teaser */
+.ms-upcoming {
+  background: var(--surface); border: 1.5px solid var(--neutral);
+  border-radius: 20px; padding: 24px 20px; width: 172px; text-align: center;
+}
+.ms-up-num { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; color: var(--neutral); line-height: 1; margin-bottom: 4px; }
+.ms-up-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 12px; }
+.ms-progress-track { height: 5px; background: var(--neutral); border-radius: 100px; overflow: hidden; margin-bottom: 6px; }
+.ms-progress-fill  { height: 100%; border-radius: 100px; background: var(--caramel); }
+.ms-up-days { font-size: 11px; color: var(--choc-soft); }
+.ms-up-days strong { color: var(--caramel); }
+
+/* ── INTERACTION FLOW ── */
+.flow { display: flex; flex-direction: column; gap: 0; }
+.flow-step {
+  display: flex; gap: 20px; align-items: flex-start;
+  padding: 20px 0; border-bottom: 1px solid var(--neutral);
+}
+.flow-step:last-child { border-bottom: none; }
+.flow-num {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  background: var(--blueberry); color: var(--banana);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; margin-top: 2px;
+}
+.flow-body { flex: 1; }
+.flow-action { font-size: 15px; font-weight: 600; color: var(--choc); margin-bottom: 4px; }
+.flow-detail { font-size: 13px; color: var(--choc-mid); line-height: 1.65; }
+.flow-visual { flex-shrink: 0; }
+
+/* State transition diagram */
+.state-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.state-box {
+  background: var(--surface); border: 1.5px solid var(--neutral);
+  border-radius: 12px; padding: 12px 16px; text-align: center;
+}
+.state-dot-lg { width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 6px; }
+.state-name { font-size: 11px; font-weight: 600; color: var(--choc); }
+.state-desc { font-size: 9px; color: var(--choc-soft); margin-top: 2px; }
+.state-arrow { font-size: 18px; color: var(--choc-soft); }
+.state-box.active-state { border-color: var(--caramel); }
+
+/* Phone frame for popover demo */
+.pf { background: #1A1A1A; border-radius: 38px; padding: 10px; display: inline-block; }
+.pi { border-radius: 30px; overflow: hidden; width: 200px; background: var(--canvas); }
+.sb-mint { background: var(--mint); display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 16px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.75); }
+.mpn-m-sm { background: var(--mint); display: flex; align-items: center; height: 48px; padding: 0 10px; gap: 2px; }
+.mnt-sm { display: flex; align-items: center; gap: 4px; padding: 5px 7px; border-radius: 100px; font-size: 9px; font-weight: 600; cursor: pointer; }
+.mnt-sm svg { width: 13px; height: 13px; }
+.mpn-m-sm .mnt-sm { color: rgba(255,255,255,0.4); }
+.mpn-m-sm .mnt-sm svg { stroke: rgba(255,255,255,0.35); }
+.mpn-m-sm .mnt-sm.on { background: rgba(255,255,255,0.2); color: white; }
+.mpn-m-sm .mnt-sm.on svg { stroke: white; }
+.scr-h-mint { background: var(--mint); padding: 6px 12px 14px; }
+.scr-body-sm { background: var(--canvas); padding: 10px 12px; }
+.sl-sm { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 6px; margin-top: 8px; }
+
+/* Mini heatmap in phone */
+.mini-hm { display: flex; flex-direction: row; gap: 3px; }
+.mini-col { display: flex; flex-direction: column; gap: 3px; }
+.mini-hd { width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); }
+.mini-hd.s1 { background: rgba(93,184,122,0.28); }
+.mini-hd.s2 { background: rgba(93,184,122,0.55); }
+.mini-hd.s3 { background: rgba(93,184,122,0.82); }
+.mini-hd.s4 { background: var(--mint); }
+.mini-hd.ms { box-shadow: 0 0 0 2px rgba(245,200,66,0.7); }
+.mini-hd.td { outline: 2px solid var(--caramel); outline-offset: 1px; }
+
+/* Popover overlay on phone */
+.phone-popover-wrap { position: relative; display: inline-block; }
+.phone-popover-overlay {
+  position: absolute;
+  bottom: 50px; left: 50%; transform: translateX(-50%);
+  background: var(--blueberry);
+  border-radius: 10px; padding: 10px 12px;
+  width: 160px;
+  box-shadow: 0 6px 20px rgba(45,62,86,0.3);
+  z-index: 10;
+}
+.phone-popover-overlay::after {
+  content: ''; position: absolute;
+  bottom: -6px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid var(--blueberry);
+}
+.pp-date { font-size: 8px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-dark-mid); margin-bottom: 6px; }
+.pp-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.pp-chk { width: 16px; height: 16px; border-radius: 50%; background: var(--mint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pp-chk::after { content: ''; width: 6px; height: 3.5px; border-left: 1.5px solid white; border-bottom: 1.5px solid white; transform: translateY(-1px) rotate(-45deg); display: block; }
+.pp-habit { font-size: 10px; font-weight: 600; color: var(--banana); }
+.pp-div { height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 6px; }
+.pp-mood-r { display: flex; align-items: center; justify-content: space-between; }
+.pp-ml { font-size: 9px; color: var(--on-dark-mid); }
+.pp-mf { font-size: 14px; }
+
+/* Interaction states row */
+.interaction-states { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.istate {
+  background: var(--surface); border: 1.5px solid var(--neutral);
+  border-radius: 16px; padding: 16px; flex: 1; min-width: 140px;
+}
+.istate-tag { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+.ist-tap   { background: rgba(93,184,122,0.15); color: var(--mint-dk); }
+.ist-hold  { background: rgba(231,153,63,0.15); color: var(--caramel-dk); }
+.ist-miss  { background: rgba(232,101,74,0.12); color: var(--coral); }
+.istate-title { font-size: 13px; font-weight: 600; color: var(--choc); margin-bottom: 5px; }
+.istate-desc  { font-size: 11px; color: var(--choc-mid); line-height: 1.6; }
+
+/* Milestone timeline */
+.ms-timeline { position: relative; padding-left: 40px; }
+.ms-timeline::before { content: ''; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--neutral); border-radius: 2px; }
+.ms-tl-item { position: relative; margin-bottom: 24px; }
+.ms-tl-dot {
+  position: absolute; left: -34px; top: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700;
+}
+.ms-tl-dot.reached { background: var(--sun); color: var(--choc); }
+.ms-tl-dot.next    { background: var(--caramel); color: white; }
+.ms-tl-dot.future  { background: var(--neutral); color: var(--choc-soft); }
+.ms-tl-day { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 3px; }
+.ms-tl-title { font-size: 14px; font-weight: 600; color: var(--choc); margin-bottom: 3px; }
+.ms-tl-copy  { font-size: 12px; color: var(--choc-mid); line-height: 1.55; }
+.ms-tl-item.reached .ms-tl-title { color: var(--mint-dk); }
+.ms-tl-item.next    .ms-tl-title { color: var(--caramel-dk); }
+.ms-tl-progress { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ms-tl-bar { flex: 1; height: 4px; background: var(--neutral); border-radius: 100px; overflow: hidden; }
+.ms-tl-fill { height: 100%; border-radius: 100px; background: var(--caramel); }
+.ms-tl-pct { font-size: 10px; font-weight: 600; color: var(--caramel); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="pg-header">
+    <div class="pg-eyebrow">Folio Habits · Design System v4.1</div>
+    <h1 class="pg-title">Heatmap &amp; Milestones</h1>
+    <p class="pg-sub">Every dot is one day. Each tap tells you more. Five milestones mark the journey from first try to fully formed habit.</p>
+  </div>
+
+  <!-- 01 Dot State Reference -->
+  <div class="section">
+    <p class="sec-t">01 &nbsp; Dot States — What Each Looks Like</p>
+    <div class="dot-states">
+      <div class="dot-group">
+        <div class="dot dot-empty"></div>
+        <div class="dot-label">No data yet</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-future"></div>
+        <div class="dot-label">Future day</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-missed"></div>
+        <div class="dot-label">Missed — logged</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-d1"></div>
+        <div class="dot-label">Done — mood 1–2</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-d2"></div>
+        <div class="dot-label">Done — mood 3</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-d3"></div>
+        <div class="dot-label">Done — mood 4</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-d4"></div>
+        <div class="dot-label">Done — mood 5</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-milestone"></div>
+        <div class="dot-label">Milestone day</div>
+      </div>
+      <div class="dot-group">
+        <div class="dot dot-today"></div>
+        <div class="dot-label">Today</div>
+      </div>
+    </div>
+
+    <div class="dot-scale" style="margin-top:24px;">
+      <span class="ds-label">Mood intensity scale →</span>
+      <div class="dot-sm" style="background:rgba(93,184,122,0.25);"></div>
+      <div class="dot-sm" style="background:rgba(93,184,122,0.55);"></div>
+      <div class="dot-sm" style="background:rgba(93,184,122,0.82);"></div>
+      <div class="dot-sm" style="background:var(--mint);"></div>
+      <span style="font-size:11px;color:var(--choc-soft);margin-left:8px;">Darker = better mood when completed</span>
+    </div>
+
+    <div style="background:rgba(232,101,74,0.08);border:1px solid rgba(232,101,74,0.2);border-radius:12px;padding:14px 18px;margin-top:16px;display:flex;gap:12px;align-items:flex-start;">
+      <div style="font-size:13px;">⚠</div>
+      <div style="font-size:12px;color:var(--choc-mid);line-height:1.65;"><strong style="color:var(--choc);">Missed days are opt-in.</strong> A dot only turns coral if the user actively taps "I missed this" on a past day. Blank dots are neutral, not accusatory. This is an important tone decision — the app should not shame.</div>
+    </div>
+  </div>
+
+  <!-- 02 Live Heatmap -->
+  <div class="section">
+    <p class="sec-t">02 &nbsp; Heatmap Grid — 66 Days</p>
+    <div class="heatmap-container">
+      <div class="hm-header">
+        <div class="hm-title">Morning Run</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(93,184,122,0.12);border:1px solid rgba(93,184,122,0.3);border-radius:100px;padding:4px 12px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--mint);"></div>
+            <span style="font-size:11px;font-weight:600;color:var(--mint-dk);">Build</span>
+          </div>
+          <div class="hm-range">Jan 7 – Mar 13</div>
+        </div>
+      </div>
+      <div class="hm-grid-wrap" id="heatmapWrap">
+        <!-- Built by JS -->
+      </div>
+      <!-- Milestone progress bar -->
+      <div style="margin-top:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:600;color:var(--choc-mid);">Progress to habit formation</span>
+          <span style="font-size:11px;font-weight:700;color:var(--caramel);">Day 47 of 66</span>
+        </div>
+        <div style="height:6px;background:var(--neutral);border-radius:100px;overflow:hidden;position:relative;">
+          <div style="width:71%;height:100%;background:var(--caramel);border-radius:100px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span style="font-size:9px;font-weight:700;color:var(--sun-dk);">✦ Day 1</span>
+          <span style="font-size:9px;color:var(--choc-soft);">Day 7</span>
+          <span style="font-size:9px;color:var(--choc-soft);">Day 21</span>
+          <span style="font-size:9px;font-weight:700;color:var(--caramel-dk);">Day 66 ←</span>
+        </div>
+      </div>
+      <div class="hm-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--neutral);"></div>No data</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(93,184,122,0.3);"></div>Done — low mood</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--mint);"></div>Done — great mood</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(232,101,74,0.25);"></div>Missed</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--sun);box-shadow:0 0 0 2px rgba(245,200,66,0.5);"></div>Milestone</div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--choc-soft);margin-top:10px;">Tap any filled dot to see the popover. Future dots are non-interactive.</p>
+  </div>
+
+  <!-- 03 Popover States -->
+  <div class="section">
+    <p class="sec-t">03 &nbsp; Tap Popover — All States</p>
+    <div class="popover-demo">
+
+      <!-- Completed + mood -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="popover">
+          <div class="pop-date">Wednesday · Mar 5</div>
+          <div class="pop-status">
+            <div class="pop-check"></div>
+            <div class="pop-habit">Morning Run</div>
+          </div>
+          <div class="pop-divider"></div>
+          <div class="pop-mood-row">
+            <div class="pop-mood-label">Mood after</div>
+            <div class="pop-face">😄</div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);text-align:center;">Completed — no note</div>
+      </div>
+
+      <!-- Completed + mood + note -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="popover">
+          <div class="pop-date">Tuesday · Mar 4</div>
+          <div class="pop-status">
+            <div class="pop-check"></div>
+            <div class="pop-habit">Morning Run</div>
+          </div>
+          <div class="pop-divider"></div>
+          <div class="pop-mood-row">
+            <div class="pop-mood-label">Mood after</div>
+            <div class="pop-face">🙂</div>
+          </div>
+          <div class="pop-note">"Tired but glad I did it"</div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);text-align:center;">Completed + note</div>
+      </div>
+
+      <!-- Milestone day -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="popover" style="background:var(--choc);">
+          <div class="pop-date" style="color:rgba(245,200,66,0.6);">Sunday · Feb 16 &nbsp;✦</div>
+          <div style="font-size:22px;font-weight:700;color:var(--sun);letter-spacing:-0.02em;margin-bottom:4px;">Day 21</div>
+          <div style="font-size:12px;color:var(--banana);margin-bottom:10px;font-weight:500;">Morning Run</div>
+          <div class="pop-divider" style="background:rgba(255,255,255,0.08);"></div>
+          <div style="font-size:11px;color:var(--on-dark-mid);line-height:1.55;">Three weeks in. The cue-routine-reward loop is forming.</div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);text-align:center;">Milestone day pop</div>
+      </div>
+
+      <!-- Missed day -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="popover popover-missed">
+          <div class="pop-date" style="color:rgba(255,255,255,0.65);">Thursday · Feb 20</div>
+          <div class="pop-status">
+            <div class="pop-x">✕</div>
+            <div class="pop-habit" style="color:white;">Morning Run</div>
+          </div>
+          <div class="pop-divider" style="background:rgba(255,255,255,0.15);"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.5;">You logged this as missed. Grace day used.</div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);text-align:center;">Missed — grace day used</div>
+      </div>
+
+      <!-- Future -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="popover popover-future" style="background:var(--neutral);">
+          <div class="pop-date" style="color:var(--choc-soft);">Saturday · Mar 15</div>
+          <div style="font-size:13px;color:var(--choc-mid);margin-top:4px;line-height:1.55;">This day hasn't happened yet. You've got this.</div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);text-align:center;">Future day</div>
+      </div>
+
+    </div>
+
+    <!-- Interaction states -->
+    <div class="interaction-states">
+      <div class="istate">
+        <div class="istate-tag ist-tap">Tap</div>
+        <div class="istate-title">Show popover</div>
+        <div class="istate-desc">Opens the dot's popover with date, completion status, and mood. Dismisses on tap outside.</div>
+      </div>
+      <div class="istate">
+        <div class="istate-tag ist-hold">Long press</div>
+        <div class="istate-title">Log a missed day</div>
+        <div class="istate-desc">On any blank past dot, long press lets you mark it as missed. Turns coral. Cannot undo a completion this way.</div>
+      </div>
+      <div class="istate">
+        <div class="istate-tag ist-miss">Swipe left on habit card</div>
+        <div class="istate-title">Log today's completion</div>
+        <div class="istate-desc">Primary completion path. Triggers mood check-in sheet, then dot fills for today.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 Phone demo -->
+  <div class="section">
+    <p class="sec-t">04 &nbsp; In Context — Stats Screen with Active Popover</p>
+    <div class="phone-popover-wrap">
+      <div class="pf">
+        <div class="pi">
+          <div class="sb-mint"><span>9:41</span><span>● ● ●</span></div>
+          <div class="mpn-m-sm">
+            <div class="mnt-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+            <div class="mnt-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>
+            <div class="mnt-sm on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span style="font-size:9px;">Stats</span></div>
+            <div class="mnt-sm"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+          </div>
+          <div class="scr-h-mint">
+            <div style="font-size:16px;font-weight:700;color:white;letter-spacing:-0.02em;">Morning Run</div>
+            <div style="font-size:9px;color:rgba(255,255,255,0.6);margin-top:2px;">Day 47 of 66</div>
+          </div>
+          <div class="scr-body-sm" style="position:relative;">
+            <div class="sl-sm">66-day activity</div>
+            <div id="miniHeatmap" style="display:flex;flex-direction:row;gap:3px;flex-wrap:wrap;"></div>
+            <!-- progress bar -->
+            <div style="margin-top:8px;margin-bottom:2px;">
+              <div style="height:4px;background:var(--neutral);border-radius:100px;overflow:hidden;">
+                <div style="width:71%;height:100%;background:var(--caramel);border-radius:100px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px;">
+                <span style="font-size:7px;font-weight:700;color:var(--sun-dk);">✦1</span>
+                <span style="font-size:7px;color:var(--choc-soft);">7</span>
+                <span style="font-size:7px;color:var(--choc-soft);">21</span>
+                <span style="font-size:7px;font-weight:700;color:var(--caramel-dk);">66</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Floating popover -->
+      <div class="phone-popover-overlay">
+        <div class="pp-date">Wednesday · Mar 5</div>
+        <div class="pp-row">
+          <div class="pp-chk"></div>
+          <div class="pp-habit">Morning Run</div>
+        </div>
+        <div class="pp-div"></div>
+        <div class="pp-mood-r">
+          <div class="pp-ml">Mood after</div>
+          <div class="pp-mf">😄</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 Milestone System -->
+  <div class="section">
+    <p class="sec-t">05 &nbsp; Milestone Cards — All Five</p>
+    <div class="milestone-row">
+
+      <!-- Day 1 -->
+      <div class="ms-card ms-1">
+        <span class="ms-icon">🌱</span>
+        <div class="ms-num">1</div>
+        <div class="ms-days-lbl">Day</div>
+        <div class="ms-headline">You started.</div>
+        <div class="ms-copy">That's the hardest part. Most people never get here.</div>
+        <button class="ms-btn">Share this moment</button>
+      </div>
+
+      <!-- Day 7 -->
+      <div class="ms-card ms-7">
+        <span class="ms-icon">🔥</span>
+        <div class="ms-num">7</div>
+        <div class="ms-days-lbl">Days</div>
+        <div class="ms-headline">One full week.</div>
+        <div class="ms-copy">You've survived the dropout window. Keep the chain alive.</div>
+        <button class="ms-btn">Share your streak</button>
+      </div>
+
+      <!-- Day 21 -->
+      <div class="ms-card ms-21">
+        <span class="ms-icon">⚡</span>
+        <div class="ms-num">21</div>
+        <div class="ms-days-lbl">Days</div>
+        <div class="ms-headline">The myth is real.</div>
+        <div class="ms-copy">People say 21 days. It's not science but it's a real checkpoint.</div>
+        <button class="ms-btn">Keep going</button>
+      </div>
+
+      <!-- Day 66 -->
+      <div class="ms-card ms-66">
+        <span class="ms-icon">✦</span>
+        <div class="ms-num">66</div>
+        <div class="ms-days-lbl">Days</div>
+        <div class="ms-headline">Habit formed.</div>
+        <div class="ms-copy">Phillips et al. 2010. 66 days is where automatic behavior begins.</div>
+        <button class="ms-btn">Graduate this habit ✦</button>
+      </div>
+
+      <!-- Day 100 -->
+      <div class="ms-card ms-100">
+        <span class="ms-icon">👑</span>
+        <div class="ms-num">100</div>
+        <div class="ms-days-lbl">Days</div>
+        <div class="ms-headline">Triple digits.</div>
+        <div class="ms-copy">This isn't a habit anymore. It's just who you are.</div>
+        <button class="ms-btn">Add to hall of fame</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 06 Milestone Timeline -->
+  <div class="section">
+    <p class="sec-t">06 &nbsp; Milestone Timeline — In-App State (Day 47 example)</p>
+    <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;">
+      <div class="ms-timeline" style="max-width:380px;">
+
+        <div class="ms-tl-item reached">
+          <div class="ms-tl-dot reached">✦</div>
+          <div class="ms-tl-day">Day 1</div>
+          <div class="ms-tl-title">You started</div>
+          <div class="ms-tl-copy">Feb 6 — the first dot filled. Reached.</div>
+        </div>
+
+        <div class="ms-tl-item reached">
+          <div class="ms-tl-dot reached">✦</div>
+          <div class="ms-tl-day">Day 7</div>
+          <div class="ms-tl-title">One full week</div>
+          <div class="ms-tl-copy">Feb 12 — survived the dropout window. Reached.</div>
+        </div>
+
+        <div class="ms-tl-item reached">
+          <div class="ms-tl-dot reached">✦</div>
+          <div class="ms-tl-day">Day 21</div>
+          <div class="ms-tl-title">The myth is real</div>
+          <div class="ms-tl-copy">Feb 26 — three weeks solid. Reached.</div>
+        </div>
+
+        <div class="ms-tl-item next">
+          <div class="ms-tl-dot next">→</div>
+          <div class="ms-tl-day">Day 66 — next milestone</div>
+          <div class="ms-tl-title">Habit formed</div>
+          <div class="ms-tl-copy">19 days away. Keep the chain alive.</div>
+          <div class="ms-tl-progress">
+            <div class="ms-tl-bar"><div class="ms-tl-fill" style="width:71%;"></div></div>
+            <div class="ms-tl-pct">Day 47</div>
+          </div>
+        </div>
+
+        <div class="ms-tl-item">
+          <div class="ms-tl-dot future">100</div>
+          <div class="ms-tl-day">Day 100</div>
+          <div class="ms-tl-title">Triple digits</div>
+          <div class="ms-tl-copy">Locked until Day 66 is reached.</div>
+        </div>
+
+      </div>
+
+      <!-- Upcoming milestone teaser card -->
+      <div>
+        <div class="ms-upcoming">
+          <div class="ms-up-num">66</div>
+          <div class="ms-up-lbl">Next milestone</div>
+          <div class="ms-progress-track"><div class="ms-progress-fill" style="width:71%;"></div></div>
+          <div class="ms-up-days"><strong>19 days</strong> to go</div>
+          <div style="font-size:10px;color:var(--choc-soft);margin-top:6px;line-height:1.5;">This is where the science says the habit locks in.</div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;text-align:center;">Teaser card — shown in habit detail</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Build main heatmap ──
+(function() {
+  const wrap = document.getElementById('heatmapWrap');
+  if (!wrap) return;
+
+  // Day-of-week labels
+  const dowWrap = document.createElement('div');
+  dowWrap.className = 'hm-dow-labels';
+  const days = ['', 'M', '', 'W', '', 'F', ''];
+  days.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'dow' + (d === '' ? ' blank' : '');
+    el.textContent = d;
+    dowWrap.appendChild(el);
+  });
+  wrap.appendChild(dowWrap);
+
+  const grid = document.createElement('div');
+  grid.className = 'hm-grid';
+  wrap.appendChild(grid);
+
+  // 66 days, starting on a Wednesday (offset 2)
+  const startOffset = 2; // 0=Mon
+  const totalDays = 66;
+  const today = 47; // current day
+  const milestones = [1, 7, 21, 66];
+
+  // Month labels every ~4 weeks
+  const monthLabels = { 0: 'Feb', 4: '', 8: 'Mar', 12: '' };
+
+  const cols = Math.ceil((totalDays + startOffset) / 7);
+
+  for (let c = 0; c < cols; c++) {
+    const col = document.createElement('div');
+    col.className = 'hm-col';
+
+    // Month label
+    const lbl = document.createElement('div');
+    lbl.className = 'hm-col-label';
+    lbl.textContent = monthLabels[c] || '';
+    col.appendChild(lbl);
+
+    for (let r = 0; r < 7; r++) {
+      const dayIndex = c * 7 + r - startOffset; // 0-based day number (0 = Day 1)
+      const dot = document.createElement('div');
+      dot.className = 'hm-dot';
+
+      if (dayIndex < 0) {
+        dot.style.visibility = 'hidden';
+      } else if (dayIndex >= totalDays) {
+        dot.style.visibility = 'hidden';
+      } else {
+        const dayNum = dayIndex + 1; // 1-based
+
+        if (dayNum > today) {
+          dot.classList.add('future');
+        } else {
+          // Generate deterministic "completion" data
+          const seed = (dayNum * 1637 + 42) % 100;
+          const completed = seed > 18; // ~82% completion rate
+          const missed = !completed && seed > 10;
+          const mood = completed ? Math.floor(((dayNum * 997 + 13) % 100) / 20) + 1 : 0;
+
+          if (missed) {
+            dot.classList.add('missed');
+          } else if (completed) {
+            if      (mood <= 1) dot.classList.add('s1');
+            else if (mood <= 2) dot.classList.add('s2');
+            else if (mood <= 3) dot.classList.add('s3');
+            else                dot.classList.add('s4');
+          } else {
+            dot.classList.add('empty');
+          }
+
+          // Milestone ring
+          if (milestones.includes(dayNum)) {
+            dot.classList.add('milestone-dot');
+          }
+
+          // Today ring
+          if (dayNum === today) dot.classList.add('today-dot');
+
+          // Popover on click
+          if (!dot.classList.contains('empty')) {
+            const faces = ['😣','😟','😐','🙂','😄'];
+            dot.addEventListener('click', (e) => {
+              e.stopPropagation();
+              // Remove any existing
+              document.querySelectorAll('.hm-popover').forEach(p => p.remove());
+
+              const pop = document.createElement('div');
+              pop.className = 'hm-popover';
+              pop.style.cssText = `
+                position: absolute;
+                background: #2D3E56;
+                border-radius: 12px;
+                padding: 12px 14px;
+                width: 180px;
+                z-index: 100;
+                box-shadow: 0 8px 24px rgba(45,62,86,0.3);
+                font-family: 'Outfit', sans-serif;
+                pointer-events: none;
+              `;
+
+              const rect = dot.getBoundingClientRect();
+              const wrapRect = wrap.getBoundingClientRect();
+
+              const isMilestone = milestones.includes(dayNum);
+              const isMissed = dot.classList.contains('missed');
+
+              const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+              const baseDate = new Date(2025, 1, 6);
+              baseDate.setDate(baseDate.getDate() + dayIndex);
+              const dateStr = months[baseDate.getMonth()] + ' ' + baseDate.getDate();
+              const dowStr = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][baseDate.getDay()];
+
+              if (isMilestone && completed) {
+                const ms = {1:'🌱 Day 1 — You started.',7:'🔥 Day 7 — One week.',21:'⚡ Day 21 — The myth is real.',66:'✦ Day 66 — Habit formed.'};
+                pop.style.background = '#422B21';
+                pop.innerHTML = `
+                  <div style="font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(245,200,66,0.6);margin-bottom:6px;">${dowStr} · ${dateStr} · Milestone ✦</div>
+                  <div style="font-size:18px;font-weight:700;color:#F5C842;letter-spacing:-0.02em;margin-bottom:6px;">Day ${dayNum}</div>
+                  <div style="font-size:11px;color:#EEDCA7;line-height:1.55;">${ms[dayNum] || 'Milestone reached.'}</div>
+                `;
+              } else if (isMissed) {
+                pop.style.background = '#E8654A';
+                pop.innerHTML = `
+                  <div style="font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:6px;">${dowStr} · ${dateStr}</div>
+                  <div style="font-size:12px;font-weight:600;color:white;margin-bottom:4px;">Morning Run — missed</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,0.75);line-height:1.5;">Grace day used.</div>
+                `;
+              } else {
+                const f = faces[Math.min(mood - 1, 4)];
+                pop.innerHTML = `
+                  <div style="font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#A8926A;margin-bottom:8px;">${dowStr} · ${dateStr}</div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <div style="width:18px;height:18px;border-radius:50%;background:#5DB87A;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                      <div style="width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:translateY(-1px) rotate(-45deg);"></div>
+                    </div>
+                    <div style="font-size:12px;font-weight:600;color:#EEDCA7;">Morning Run</div>
+                  </div>
+                  <div style="height:1px;background:rgba(255,255,255,0.1);margin-bottom:8px;"></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="font-size:10px;color:#A8926A;">Mood after</div>
+                    <div style="font-size:16px;">${f}</div>
+                  </div>
+                `;
+              }
+
+              // Arrow
+              const arrow = document.createElement('div');
+              arrow.style.cssText = `position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid ${pop.style.background || '#2D3E56'};`;
+              pop.appendChild(arrow);
+
+              wrap.style.position = 'relative';
+              wrap.appendChild(pop);
+
+              // Position above dot
+              const dotLeft = rect.left - wrapRect.left + 5;
+              const dotTop  = rect.top - wrapRect.top - 120;
+              pop.style.left = Math.max(0, Math.min(dotLeft - 80, wrapRect.width - 190)) + 'px';
+              pop.style.top  = Math.max(0, dotTop) + 'px';
+
+              setTimeout(() => pop.remove(), 3000);
+            });
+          }
+        }
+      }
+      col.appendChild(dot);
+    }
+    grid.appendChild(col);
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.hm-popover').forEach(p => p.remove());
+  });
+})();
+
+// ── Mini heatmap in phone ──
+(function() {
+  const mh = document.getElementById('miniHeatmap');
+  if (!mh) return;
+  mh.style.cssText = 'display:flex;flex-direction:row;gap:3px;';
+  const cols = 10;
+  for (let c = 0; c < cols; c++) {
+    const col = document.createElement('div');
+    col.style.cssText = 'display:flex;flex-direction:column;gap:3px;';
+    for (let r = 0; r < 7; r++) {
+      const dayIndex = c * 7 + r;
+      const d = document.createElement('div');
+      d.style.cssText = 'width:8px;height:8px;border-radius:50%;flex-shrink:0;';
+      const dayNum = dayIndex + 1;
+      if (dayNum > 66) { d.style.visibility = 'hidden'; }
+      else if (dayNum > 47) { d.style.background = '#EDE7DC'; d.style.opacity = '0.3'; }
+      else {
+        const seed = (dayNum * 1637 + 42) % 100;
+        const done = seed > 18;
+        const ms = [1,7,21,66].includes(dayNum);
+        if (done) {
+          const mood = Math.floor(((dayNum * 997 + 13) % 100) / 20) + 1;
+          const alphas = [0.28, 0.55, 0.82, 1];
+          const a = alphas[Math.min(mood - 1, 3)];
+          d.style.background = `rgba(93,184,122,${a})`;
+          if (ms) d.style.boxShadow = '0 0 0 2px rgba(245,200,66,0.7)';
+          if (dayNum === 47) { d.style.outline = '2px solid #E7993F'; d.style.outlineOffset = '1px'; }
+        } else {
+          d.style.background = 'rgba(232,101,74,0.22)';
+        }
+      }
+      col.appendChild(d);
+    }
+    mh.appendChild(col);
+  }
+})();
+</script>
+</body>
+</html>

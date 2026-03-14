@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio Habits — Design System v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Core palette */
+  --banana:       #EEDCA7;
+  --blueberry:    #2D3E56;
+  --blueberry-lt: #4A6080;
+  --blueberry-dk: #1A2535;
+  --caramel:      #E7993F;       /* CTA / buttons / streak numbers */
+  --caramel-dk:   #C47A25;       /* button pressed */
+  --caramel-lt:   #F5C474;       /* button hover / delight tint */
+  --today-skin:   #C97B30;       /* Today screen background — deeper than CTA caramel */
+  --today-dk:     #A8611A;
+  --mint:         #5DB87A;       /* Build habits — confident green */
+  --mint-lt:      #A8D8B4;       /* Build tint / light states */
+  --mint-dk:      #3A8A54;       /* Build pressed */
+  --coral:        #E8654A;       /* Break habits */
+  --coral-lt:     #F5A994;       /* Break tint */
+  --coral-dk:     #C04432;       /* Break pressed */
+  --sun:          #F5C842;       /* Delight / milestone / completion pop */
+  --sun-dk:       #D4A420;
+  --choc:         #422B21;       /* Primary text */
+  --choc-mid:     #7A5C4A;       /* Secondary text */
+  --choc-soft:    #B09A88;       /* Muted text */
+  --vanilla:      #DFCFBA;       /* Detail screen skin / dividers */
+  --neutral:      #EDE7DC;       /* Disabled / empty states */
+  --canvas:       #F5F0E8;       /* App background */
+  --surface:      #FFFFFF;
+
+  /* On-dark text */
+  --on-dark:      #EEDCA7;
+  --on-dark-mid:  #A8926A;
+  --on-dark-soft: #6A5A40;
+
+  --f: 'Outfit', sans-serif;
+  --r-sm: 12px; --r-md: 16px; --r-lg: 20px; --r-xl: 28px; --r-2xl: 36px; --r-pill: 100px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--canvas); font-family: var(--f); font-size: 14px; line-height: 1.5; color: var(--choc); }
+.page { max-width: 1020px; margin: 0 auto; padding: 48px 32px 100px; }
+
+/* ── Header ── */
+.header { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: var(--r-2xl); overflow: hidden; margin-bottom: 56px; }
+.ht { padding: 36px 32px; min-height: 190px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ht-today    { background: var(--today-skin); }
+.ht-blue     { background: var(--blueberry); }
+.ht-mint     { background: var(--mint); }
+.ht-vanilla  { background: var(--vanilla); }
+.ht h1       { font-size: 44px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; color: rgba(255,255,255,0.95); }
+.ht-today h1 { color: rgba(255,255,255,0.95); }
+.ht-blue  h1 { color: var(--banana); }
+.ht-mint  h1 { color: white; }
+.ht-vanilla h1 { color: var(--choc); }
+.ht-sub { font-size: 12px; font-weight: 400; margin-top: 8px; opacity: 0.65; color: white; }
+.ht-vanilla .ht-sub { color: var(--choc-mid); }
+.ht-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--r-pill); background: rgba(255,255,255,0.15); font-size: 10px; font-weight: 600; color: white; letter-spacing: 0.04em; margin-bottom: 12px; }
+.ht-vanilla .ht-tag { background: rgba(66,43,33,0.1); color: var(--choc-mid); }
+.ht-val { font-size: 44px; font-weight: 700; color: white; letter-spacing: -0.025em; line-height: 1; }
+.ht-mint .ht-val { color: white; }
+.ht-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; opacity: 0.7; color: white; }
+
+/* ── Section ── */
+.section { margin-bottom: 64px; }
+.sec-t { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--choc-soft); padding-bottom: 14px; border-bottom: 1px solid var(--neutral); margin-bottom: 28px; }
+
+/* ── Color Grid ── */
+.cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.sw { border-radius: var(--r-md); overflow: hidden; border: 1px solid rgba(66,43,33,0.07); }
+.sw-b { height: 68px; }
+.sw-m { background: white; padding: 10px 12px; }
+.sw-n { font-size: 11px; font-weight: 600; color: var(--choc); margin-bottom: 2px; }
+.sw-h { font-size: 10px; color: var(--choc-soft); font-family: monospace; }
+.sw-r { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: var(--r-pill); font-size: 9px; font-weight: 500; background: var(--neutral); color: var(--choc-mid); }
+
+/* ── Type ── */
+.tr { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--neutral); }
+.tn { font-size: 12px; font-weight: 600; color: var(--choc); }
+.ts { font-size: 10px; color: var(--choc-soft); margin-top: 2px; }
+
+/* ── Tags ── */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; }
+.tg-build  { background: var(--mint-lt); color: var(--mint-dk); }
+.tg-break  { background: var(--coral-lt); color: var(--coral-dk); }
+.tg-streak { background: var(--banana); color: var(--choc); }
+.tg-grad   { background: var(--sun); color: var(--choc); }
+.tg-off    { background: var(--neutral); color: var(--choc-soft); }
+.tg-blue   { background: var(--blueberry); color: var(--banana); }
+
+/* ── Buttons — full state system ── */
+.btn-section { display: flex; flex-direction: column; gap: 20px; }
+.btn-row-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 8px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.bg { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.blbl { font-size: 10px; color: var(--choc-soft); text-align: center; }
+
+.btn {
+  font-family: var(--f); font-size: 15px; font-weight: 600;
+  border: none; cursor: pointer; border-radius: var(--r-pill);
+  height: 52px; padding: 0 26px; min-width: 148px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.08s ease, filter 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.96); }
+
+/* Primary — caramel */
+.btn-p       { background: var(--caramel); color: white; }
+.btn-p:hover { background: var(--caramel-lt); color: var(--choc); }
+.btn-p:active{ background: var(--caramel-dk); color: white; }
+
+/* Build — mint */
+.btn-build       { background: var(--mint); color: white; }
+.btn-build:hover { background: var(--mint-lt); color: var(--mint-dk); }
+.btn-build:active{ background: var(--mint-dk); color: white; }
+
+/* Break — coral */
+.btn-break       { background: var(--coral); color: white; }
+.btn-break:hover { background: var(--coral-lt); color: var(--coral-dk); }
+.btn-break:active{ background: var(--coral-dk); color: white; }
+
+/* Dark — blueberry */
+.btn-dark        { background: var(--blueberry); color: var(--banana); }
+.btn-dark:hover  { background: var(--blueberry-lt); color: var(--banana); }
+.btn-dark:active { background: var(--blueberry-dk); color: var(--banana); }
+
+/* Outlined */
+.btn-out        { background: transparent; color: var(--caramel); border: 2px solid var(--caramel); }
+.btn-out:hover  { background: rgba(231,153,63,0.08); }
+.btn-out:active { background: rgba(231,153,63,0.18); border-color: var(--caramel-dk); color: var(--caramel-dk); }
+
+/* Ghost */
+.btn-ghost      { background: transparent; color: var(--choc-mid); border: none; height: 44px; min-width: auto; padding: 0 14px; font-size: 14px; font-weight: 500; }
+.btn-ghost:hover { color: var(--choc); }
+
+/* Delight — sun */
+.btn-sun        { background: var(--sun); color: var(--choc); }
+.btn-sun:hover  { filter: brightness(1.05); }
+.btn-sun:active { background: var(--sun-dk); color: white; }
+
+/* Destructive */
+.btn-dest       { background: #D63020; color: white; }
+.btn-dest:hover { background: #E84030; }
+.btn-dest:active{ background: #B02010; }
+
+/* Disabled */
+.btn-off        { background: var(--neutral); color: var(--choc-soft); cursor: not-allowed; }
+
+/* ── Habit Cards ── */
+.hc { width: 340px; height: 80px; border-radius: var(--r-md); display: flex; align-items: center; overflow: hidden; }
+.hc-light { background: white; border: 1.5px solid var(--neutral); }
+.hc-dark  { background: var(--blueberry); border: 1.5px solid var(--blueberry-lt); }
+.hbar { width: 5px; height: 100%; flex-shrink: 0; }
+.hinn { flex: 1; padding: 0 14px; }
+.hn-l { font-size: 15px; font-weight: 600; color: var(--choc); }
+.hn-d { font-size: 15px; font-weight: 600; color: var(--banana); }
+.hs-l { font-size: 11px; font-weight: 500; color: var(--caramel); margin-top: 3px; }
+.hs-d { font-size: 11px; font-weight: 500; color: var(--caramel-lt); margin-top: 3px; }
+.hck  { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin-right: 8px; }
+.circ { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--neutral); transition: all 0.15s; }
+.circ.c-mint  { background: var(--mint); border-color: var(--mint); display: flex; align-items: center; justify-content: center; }
+.circ.c-coral { background: var(--coral); border-color: var(--coral); display: flex; align-items: center; justify-content: center; }
+.circ.c-sun   { background: var(--sun); border-color: var(--sun-dk); display: flex; align-items: center; justify-content: center; }
+.circ::after  { display: none; }
+.circ.c-mint::after,.circ.c-coral::after,.circ.c-sun::after { content: ''; display: block; width: 10px; height: 6px; border-left: 2px solid white; border-bottom: 2px solid white; transform: translateY(-1px) rotate(-45deg); }
+.circ.c-sun::after { border-color: var(--choc); }
+
+/* Streak card */
+.streak-c { width: 340px; height: 110px; border-radius: var(--r-md); background: var(--today-skin); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; }
+.snum { font-size: 52px; font-weight: 700; color: white; letter-spacing: -0.03em; line-height: 1; }
+.ssub { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.65); }
+
+/* Backlog */
+.bl { width: 340px; height: 62px; background: white; border-radius: var(--r-sm); border: 1.5px solid var(--neutral); display: flex; align-items: center; padding: 0 16px; gap: 12px; }
+.dg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; opacity: 0.3; }
+.dg span { width: 3px; height: 3px; background: var(--choc); border-radius: 50%; display: block; }
+.bl-n { flex: 1; font-size: 14px; font-weight: 500; color: var(--choc); }
+
+/* Mood */
+.mood { width: 340px; border-radius: var(--r-md); background: white; border: 1.5px solid var(--neutral); padding: 18px 20px; }
+.mood-l { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 14px; }
+.faces { display: flex; justify-content: space-between; }
+.face { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; opacity: 0.3; cursor: pointer; transition: all 0.15s; }
+.face.on { opacity: 1; background: var(--sun); transform: scale(1.1); }
+
+/* ── Persistent Header Nav ── */
+.nav-demo { border-radius: var(--r-2xl); overflow: hidden; margin-bottom: 16px; }
+
+.persistent-nav {
+  display: flex; align-items: center;
+  padding: 0 20px; height: 64px; gap: 4px;
+  position: relative;
+}
+
+/* The 4 nav tabs */
+.nav-tabs {
+  display: flex; gap: 4px; flex: 1; justify-content: center;
+}
+.ntab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--r-pill);
+  cursor: pointer; transition: all 0.18s ease;
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Caramel skin nav */
+.nav-caramel .ntab          { color: rgba(255,255,255,0.5); }
+.nav-caramel .ntab svg      { stroke: rgba(255,255,255,0.4); }
+.nav-caramel .ntab.on       { background: rgba(255,255,255,0.2); color: white; }
+.nav-caramel .ntab.on svg   { stroke: white; }
+.nav-caramel .nav-action    { color: rgba(255,255,255,0.8); font-size: 22px; font-weight: 300; margin-left: auto; cursor: pointer; width: 40px; text-align: right; }
+
+/* Blueberry skin nav */
+.nav-blue .ntab           { color: var(--on-dark-soft); }
+.nav-blue .ntab svg       { stroke: var(--on-dark-soft); }
+.nav-blue .ntab.on        { background: rgba(238,220,167,0.15); color: var(--banana); }
+.nav-blue .ntab.on svg    { stroke: var(--banana); }
+.nav-blue .nav-action     { color: var(--caramel-lt); font-size: 22px; font-weight: 300; margin-left: auto; cursor: pointer; width: 40px; text-align: right; }
+
+/* Mint skin nav */
+.nav-mint .ntab         { color: rgba(255,255,255,0.5); }
+.nav-mint .ntab svg     { stroke: rgba(255,255,255,0.4); }
+.nav-mint .ntab.on      { background: rgba(255,255,255,0.22); color: white; }
+.nav-mint .ntab.on svg  { stroke: white; }
+.nav-mint .nav-action   { color: rgba(255,255,255,0.8); font-size: 22px; font-weight: 300; margin-left: auto; cursor: pointer; width: 40px; text-align: right; }
+
+/* Vanilla skin nav */
+.nav-vanilla .ntab          { color: rgba(66,43,33,0.35); }
+.nav-vanilla .ntab svg      { stroke: rgba(66,43,33,0.3); }
+.nav-vanilla .ntab.on       { background: rgba(66,43,33,0.1); color: var(--choc); }
+.nav-vanilla .ntab.on svg   { stroke: var(--choc); }
+.nav-vanilla .nav-action    { color: var(--caramel); font-size: 22px; font-weight: 300; margin-left: auto; cursor: pointer; width: 40px; text-align: right; }
+
+.ntab svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* Only show label on active tab */
+.ntab .ntlbl { display: none; font-size: 13px; }
+.ntab.on .ntlbl { display: inline; }
+
+/* Screen content that scrolls under the nav */
+.screen-content {
+  padding: 16px 20px 24px;
+}
+
+/* ── Sheet ── */
+.sheet-wrap { width: 393px; height: 500px; background: rgba(45,62,86,0.65); border-radius: var(--r-xl); overflow: hidden; display: flex; align-items: flex-end; }
+.sheet { background: var(--canvas); border-radius: var(--r-xl) var(--r-xl) 0 0; width: 100%; padding: 14px 24px 28px; }
+.sh-handle { width: 36px; height: 4px; background: var(--neutral); border-radius: 4px; margin: 0 auto 22px; }
+.sh-ttl { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--choc); margin-bottom: 18px; }
+.sh-input { background: white; border: 1.5px solid var(--neutral); border-radius: var(--r-sm); height: 50px; width: 100%; padding: 0 16px; font-size: 15px; font-family: var(--f); color: var(--choc); outline: none; margin-bottom: 12px; transition: border-color 0.15s; }
+.sh-input:focus { border-color: var(--caramel); }
+.sh-input::placeholder { color: var(--choc-soft); }
+.trow { display: flex; gap: 8px; margin-bottom: 18px; }
+.tpill { flex: 1; height: 46px; border-radius: var(--r-pill); border: 1.5px solid var(--neutral); background: transparent; font-family: var(--f); font-size: 13px; font-weight: 600; color: var(--choc-soft); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
+.tpill:hover { border-color: var(--choc-soft); color: var(--choc); }
+.tp-build.on { background: var(--mint-lt); border-color: var(--mint); color: var(--mint-dk); }
+.tp-break.on { background: var(--coral-lt); border-color: var(--coral); color: var(--coral-dk); }
+
+/* Toast */
+.toast { width: 343px; height: 54px; background: var(--blueberry); border-radius: var(--r-sm); display: flex; align-items: center; padding: 0 18px; gap: 12px; font-size: 14px; font-weight: 500; color: var(--banana); }
+.tdot { width: 8px; height: 8px; background: var(--sun); border-radius: 50%; flex-shrink: 0; }
+
+/* Delight toast */
+.toast-sun { width: 343px; height: 54px; background: var(--sun); border-radius: var(--r-sm); display: flex; align-items: center; padding: 0 18px; gap: 12px; font-size: 14px; font-weight: 600; color: var(--choc); }
+
+/* Milestone */
+.ms { width: 340px; border-radius: var(--r-xl); background: var(--blueberry); padding: 40px 32px; text-align: center; }
+.ms-num  { font-size: 96px; font-weight: 700; letter-spacing: -0.04em; color: var(--sun); line-height: 1; margin-bottom: 4px; }
+.ms-days { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-dark-soft); margin-bottom: 16px; }
+.ms-h    { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--banana); margin-bottom: 10px; }
+.ms-b    { font-size: 13px; color: var(--on-dark-mid); margin-bottom: 28px; line-height: 1.65; }
+
+/* ── Phone Frames ── */
+.pf { background: #1A1A1A; border-radius: 38px; padding: 10px; display: inline-block; }
+.pi { border-radius: 30px; overflow: hidden; width: 200px; }
+
+/* Status bar */
+.sb { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 16px; font-size: 11px; font-weight: 600; }
+.sb-t { background: var(--today-skin); color: rgba(255,255,255,0.8); }
+.sb-b { background: var(--blueberry); color: var(--on-dark-soft); }
+.sb-m { background: var(--mint); color: rgba(255,255,255,0.75); }
+.sb-v { background: var(--vanilla); color: var(--choc-mid); }
+
+/* Mini persistent nav in phone */
+.mpn {
+  display: flex; align-items: center; height: 52px; padding: 0 10px; gap: 2px;
+}
+.mnt {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 8px; border-radius: var(--r-pill);
+  font-family: var(--f); font-size: 9px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.mnt svg { width: 13px; height: 13px; flex-shrink: 0; }
+.mnt .ml { display: none; }
+.mnt.on .ml { display: inline; }
+
+/* Mini nav color variants */
+.mpn-t .mnt       { color: rgba(255,255,255,0.4); }
+.mpn-t .mnt svg   { stroke: rgba(255,255,255,0.35); }
+.mpn-t .mnt.on    { background: rgba(255,255,255,0.18); color: white; }
+.mpn-t .mnt.on svg{ stroke: white; }
+
+.mpn-b .mnt       { color: var(--on-dark-soft); }
+.mpn-b .mnt svg   { stroke: var(--on-dark-soft); }
+.mpn-b .mnt.on    { background: rgba(238,220,167,0.14); color: var(--banana); }
+.mpn-b .mnt.on svg{ stroke: var(--banana); }
+
+.mpn-m .mnt       { color: rgba(255,255,255,0.4); }
+.mpn-m .mnt svg   { stroke: rgba(255,255,255,0.35); }
+.mpn-m .mnt.on    { background: rgba(255,255,255,0.2); color: white; }
+.mpn-m .mnt.on svg{ stroke: white; }
+
+/* Screen body */
+.sb2 { background: var(--canvas); padding: 10px 12px 0; }
+.sl  { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 6px; margin-top: 8px; }
+
+/* Mini habit card */
+.mhc { border-radius: 10px; height: 50px; display: flex; align-items: center; overflow: hidden; margin-bottom: 5px; border: 1.5px solid rgba(66,43,33,0.07); }
+.mhc-w { background: white; }
+.mhc-ml { background: rgba(93,184,122,0.12); }
+.mhc-cl { background: rgba(232,101,74,0.1); }
+.mb { width: 4px; height: 100%; flex-shrink: 0; }
+.mi { flex: 1; padding: 0 9px; }
+.mn { font-size: 11px; font-weight: 600; color: var(--choc); }
+.ms2{ font-size: 8px; font-weight: 500; margin-top: 1px; }
+.ms2-c { color: var(--caramel); }
+.ms2-m { color: var(--mint-dk); }
+.ms2-r { color: var(--coral); }
+.mck { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; margin-right: 10px; }
+.mc { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--neutral); }
+.mc.dm { background: var(--mint); border-color: var(--mint); display: flex; align-items: center; justify-content: center; }
+.mc.dm::after { content: ''; width: 7px; height: 4px; border-left: 1.5px solid white; border-bottom: 1.5px solid white; transform: translateY(-1px) rotate(-45deg); display: block; }
+.mc.dc { background: var(--coral); border-color: var(--coral); display: flex; align-items: center; justify-content: center; }
+.mc.dc::after { content: ''; width: 7px; height: 4px; border-left: 1.5px solid white; border-bottom: 1.5px solid white; transform: translateY(-1px) rotate(-45deg); display: block; }
+
+/* Completion pop */
+.comp-pop { background: var(--sun); border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 5px; }
+.comp-pop-t { font-size: 10px; font-weight: 700; color: var(--choc); }
+.comp-pop-s { font-size: 8px; color: var(--choc-mid); }
+
+/* Stats */
+.sr { margin-bottom: 7px; }
+.sh2 { display: flex; justify-content: space-between; font-size: 9px; font-weight: 500; margin-bottom: 3px; }
+.st { height: 7px; border-radius: var(--r-pill); background: var(--neutral); overflow: hidden; }
+.sf { height: 100%; border-radius: var(--r-pill); }
+
+/* Hero area */
+.hero { padding: 12px 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+
+/* Heatmap */
+.hmap { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 12px; }
+.hd   { width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); }
+.hd.d1 { background: rgba(93,184,122,0.25); }
+.hd.d2 { background: rgba(93,184,122,0.5); }
+.hd.d3 { background: rgba(93,184,122,0.8); }
+.hd.d4 { background: var(--mint); }
+
+/* Spacing ref */
+.spr { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.spb { background: rgba(231,153,63,0.2); border: 1px dashed var(--caramel); border-radius: 3px; height: 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="ht ht-today"><div class="ht-tag">v4.0 · March 2026</div><h1>Folio<br>Habits</h1><p class="ht-sub">Food palette · Outfit · Persistent header nav</p></div>
+    <div class="ht ht-blue"><h1>Build.<br>Break.<br>Repeat.</h1></div>
+    <div class="ht ht-mint"><div class="ht-lbl">Screens</div><div class="ht-val">4</div></div>
+    <div class="ht ht-vanilla"><div class="ht-lbl" style="color:var(--choc-mid);">Stack</div><div style="font-size:14px;color:var(--choc-mid);line-height:1.7;">Outfit · React Native<br>EAS Build · EAS Submit</div></div>
+  </div>
+
+  <!-- 01 Color -->
+  <div class="section">
+    <p class="sec-t">01 &nbsp; Color Tokens — v4 Adjustments</p>
+    <div class="cg">
+      <div class="sw"><div class="sw-b" style="background:#C97B30;"></div><div class="sw-m"><div class="sw-n">Today Skin</div><div class="sw-h">#C97B30</div><span class="sw-r">Today screen bg</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#E7993F;"></div><div class="sw-m"><div class="sw-n">Caramel</div><div class="sw-h">#E7993F</div><span class="sw-r">CTAs / streak nums</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#F5C474;"></div><div class="sw-m"><div class="sw-n">Caramel Light</div><div class="sw-h">#F5C474</div><span class="sw-r">Hover / delight tint</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#2D3E56;"></div><div class="sw-m"><div class="sw-n">Deep Blueberry</div><div class="sw-h">#2D3E56</div><span class="sw-r">Habits screen / dark</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#EEDCA7;"></div><div class="sw-m"><div class="sw-n">Banana Cream</div><div class="sw-h">#EEDCA7</div><span class="sw-r">Text on dark</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#5DB87A;"></div><div class="sw-m"><div class="sw-n">Mint ↑</div><div class="sw-h">#5DB87A</div><span class="sw-r">Build habits — bolder</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#A8D8B4;"></div><div class="sw-m"><div class="sw-n">Mint Light</div><div class="sw-h">#A8D8B4</div><span class="sw-r">Build tint</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#E8654A;"></div><div class="sw-m"><div class="sw-n">Coral ✦</div><div class="sw-h">#E8654A</div><span class="sw-r">Break habits — new</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#F5A994;"></div><div class="sw-m"><div class="sw-n">Coral Light</div><div class="sw-h">#F5A994</div><span class="sw-r">Break tint</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#F5C842;"></div><div class="sw-m"><div class="sw-n">Sunshine ✦</div><div class="sw-h">#F5C842</div><span class="sw-r">Delight / milestone</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#DFCFBA;"></div><div class="sw-m"><div class="sw-n">Vanilla</div><div class="sw-h">#DFCFBA</div><span class="sw-r">Detail screen skin</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#EDE7DC;"></div><div class="sw-m"><div class="sw-n">Neutral ✦</div><div class="sw-h">#EDE7DC</div><span class="sw-r">Disabled / empty — new</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#422B21;"></div><div class="sw-m"><div class="sw-n">Dark Chocolate</div><div class="sw-h">#422B21</div><span class="sw-r">Primary text</span></div></div>
+      <div class="sw"><div class="sw-b" style="background:#F5F0E8;"></div><div class="sw-m"><div class="sw-n">Canvas</div><div class="sw-h">#F5F0E8</div><span class="sw-r">App background</span></div></div>
+    </div>
+  </div>
+
+  <!-- 02 Type -->
+  <div class="section">
+    <p class="sec-t">02 &nbsp; Typography — Outfit</p>
+    <div class="tr"><div><div class="tn">Display</div><div class="ts">Outfit 700 · 36pt · -0.025em</div></div><div style="font-size:36px;font-weight:700;letter-spacing:-0.025em;color:var(--choc);">Build better habits</div></div>
+    <div class="tr"><div><div class="tn">Heading 1</div><div class="ts">Outfit 700 · 26pt · -0.02em</div></div><div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;color:var(--choc);">Your streak continues</div></div>
+    <div class="tr"><div><div class="tn">Heading 2</div><div class="ts">Outfit 600 · 18pt</div></div><div style="font-size:18px;font-weight:600;color:var(--choc);">Morning Run</div></div>
+    <div class="tr"><div><div class="tn">Body Large</div><div class="ts">Outfit 400 · 16pt</div></div><div style="font-size:16px;color:var(--choc-mid);">A short note about why this habit matters.</div></div>
+    <div class="tr"><div><div class="tn">Body Default</div><div class="ts">Outfit 400 · 14pt</div></div><div style="font-size:14px;color:var(--choc-mid);">Consistency over intensity. Show up every day.</div></div>
+    <div class="tr"><div><div class="tn">Label</div><div class="ts">Outfit 600 · 12pt · +0.04em</div></div><div style="font-size:12px;font-weight:600;letter-spacing:0.04em;color:var(--choc-mid);">21-day streak</div></div>
+    <div class="tr" style="border:none;"><div><div class="tn">Micro</div><div class="ts">Outfit 700 · 10pt · +0.12em</div></div><div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--choc-soft);">Today</div></div>
+  </div>
+
+  <!-- 03 Tags -->
+  <div class="section">
+    <p class="sec-t">03 &nbsp; Tags &amp; Badges</p>
+    <div class="tags">
+      <span class="tag tg-build">Build</span>
+      <span class="tag tg-break">Break</span>
+      <span class="tag tg-streak">21-day streak</span>
+      <span class="tag tg-grad">Graduated ✦</span>
+      <span class="tag tg-off">Inactive</span>
+      <span class="tag tg-blue">Active</span>
+    </div>
+  </div>
+
+  <!-- 04 Button State System -->
+  <div class="section">
+    <p class="sec-t">04 &nbsp; Button State System</p>
+    <div class="btn-section">
+      <div>
+        <div class="btn-row-label">Primary actions</div>
+        <div class="btn-row">
+          <div class="bg"><button class="btn btn-p">Start habit</button><div class="blbl">Primary — caramel</div></div>
+          <div class="bg"><button class="btn btn-build">Mark complete</button><div class="blbl">Build — mint</div></div>
+          <div class="bg"><button class="btn btn-break">Break habit</button><div class="blbl">Break — coral</div></div>
+          <div class="bg"><button class="btn btn-sun">Celebrate ✦</button><div class="blbl">Delight — sunshine</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="btn-row-label">Secondary &amp; utility</div>
+        <div class="btn-row">
+          <div class="bg"><button class="btn btn-dark">View habits</button><div class="blbl">Dark — blueberry</div></div>
+          <div class="bg"><button class="btn btn-out">View backlog</button><div class="blbl">Outlined</div></div>
+          <div class="bg"><button class="btn btn-ghost">Skip today</button><div class="blbl">Ghost</div></div>
+          <div class="bg"><button class="btn btn-dest">Delete habit</button><div class="blbl">Destructive</div></div>
+          <div class="bg"><button class="btn btn-off" disabled>Loading</button><div class="blbl">Disabled</div></div>
+        </div>
+      </div>
+      <div style="background:var(--blueberry);border-radius:var(--r-lg);padding:20px 24px;">
+        <div class="btn-row-label" style="color:var(--on-dark-soft);">On dark surfaces</div>
+        <div class="btn-row">
+          <div class="bg"><button class="btn btn-p">Start habit</button><div class="blbl" style="color:var(--on-dark-soft);">Caramel on dark</div></div>
+          <div class="bg"><button class="btn btn-sun">Celebrate ✦</button><div class="blbl" style="color:var(--on-dark-soft);">Sunshine on dark</div></div>
+          <div class="bg"><button class="btn btn-out" style="color:var(--banana);border-color:var(--banana);">Back</button><div class="blbl" style="color:var(--on-dark-soft);">Outlined on dark</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 Persistent Header Nav -->
+  <div class="section">
+    <p class="sec-t">05 &nbsp; Persistent Header Navigation</p>
+    <p style="font-size:13px;color:var(--choc-mid);margin-bottom:20px;line-height:1.7;">The nav lives in the header, takes the screen skin color, stays fixed on scroll. Active tab expands to show a label. Inactive tabs show icon only. No bottom bar.</p>
+
+    <!-- Caramel variant -->
+    <div class="nav-demo" style="background:var(--today-skin);">
+      <div class="persistent-nav nav-caramel">
+        <div class="nav-tabs">
+          <div class="ntab on">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="ntlbl">Today</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span class="ntlbl">Habits</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="ntlbl">Stats</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="ntlbl">Settings</span>
+          </div>
+        </div>
+        <div class="nav-action">+</div>
+      </div>
+      <div style="padding:12px 20px 16px;font-size:22px;font-weight:700;color:white;letter-spacing:-0.02em;">Friday, Mar 13</div>
+    </div>
+    <div style="font-size:10px;color:var(--choc-soft);margin-bottom:20px;">Today screen — caramel skin — Today tab active</div>
+
+    <!-- Blueberry variant -->
+    <div class="nav-demo" style="background:var(--blueberry);">
+      <div class="persistent-nav nav-blue">
+        <div class="nav-tabs">
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="ntlbl">Today</span>
+          </div>
+          <div class="ntab on">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span class="ntlbl">Habits</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="ntlbl">Stats</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="ntlbl">Settings</span>
+          </div>
+        </div>
+        <div class="nav-action" style="color:var(--caramel-lt);">+</div>
+      </div>
+      <div style="padding:12px 20px 16px;font-size:22px;font-weight:700;color:var(--banana);letter-spacing:-0.02em;">Your Habits</div>
+    </div>
+    <div style="font-size:10px;color:var(--choc-soft);margin-bottom:20px;">Habits screen — blueberry skin — Habits tab active</div>
+
+    <!-- Mint variant -->
+    <div class="nav-demo" style="background:var(--mint);">
+      <div class="persistent-nav nav-mint">
+        <div class="nav-tabs">
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="ntlbl">Today</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span class="ntlbl">Habits</span>
+          </div>
+          <div class="ntab on">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="ntlbl">Stats</span>
+          </div>
+          <div class="ntab">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span class="ntlbl">Settings</span>
+          </div>
+        </div>
+        <div class="nav-action" style="color:rgba(255,255,255,0.8);">···</div>
+      </div>
+      <div style="padding:12px 20px 16px;font-size:22px;font-weight:700;color:white;letter-spacing:-0.02em;">Stats</div>
+    </div>
+    <div style="font-size:10px;color:var(--choc-soft);margin-bottom:8px;">Stats screen — mint skin — Stats tab active</div>
+  </div>
+
+  <!-- 06 Cards -->
+  <div class="section">
+    <p class="sec-t">06 &nbsp; Cards &amp; List Items</p>
+    <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><div class="hc hc-light"><div class="hbar" style="background:var(--mint);"></div><div class="hinn"><div class="hn-l">Morning Run</div><div class="hs-l">14-day streak</div></div><div class="hck"><div class="circ"></div></div></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Build — incomplete</div></div>
+        <div><div class="hc hc-light"><div class="hbar" style="background:var(--mint);"></div><div class="hinn"><div class="hn-l">Read 20 pages</div><div class="hs-l">7-day streak</div></div><div class="hck"><div class="circ c-mint"></div></div></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Build — completed</div></div>
+        <div><div class="hc hc-light"><div class="hbar" style="background:var(--coral);"></div><div class="hinn"><div class="hn-l">No social media</div><div class="hs-l" style="color:var(--coral);">3-day streak</div></div><div class="hck"><div class="circ c-coral"></div></div></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Break — completed</div></div>
+        <div><div class="hc hc-light" style="opacity:0.45;"><div class="hbar" style="background:var(--neutral);"></div><div class="hinn"><div class="hn-l">Cold shower</div><div class="hs-l" style="color:var(--choc-soft);">Inactive</div></div><div class="hck"><div class="circ"></div></div></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Inactive / backlog</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><div class="streak-c"><div class="snum">21</div><div class="ssub">days clean</div></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Streak card — today skin</div></div>
+        <div><div class="bl"><div class="dg"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="bl-n">Drink 2L water</div><span style="color:var(--choc-soft);font-size:18px;">›</span></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Backlog item</div></div>
+        <div><div class="mood"><div class="mood-l">How did that feel?</div><div class="faces"><div class="face">😣</div><div class="face">😟</div><div class="face on">😐</div><div class="face">🙂</div><div class="face">😄</div></div></div><div style="font-size:10px;color:var(--choc-soft);margin-top:5px;">Mood check-in — sunshine selected</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 Overlays -->
+  <div class="section">
+    <p class="sec-t">07 &nbsp; Modals, Sheets &amp; Overlays</p>
+    <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;">
+      <div>
+        <div class="sheet-wrap">
+          <div class="sheet">
+            <div class="sh-handle"></div>
+            <div class="sh-ttl">Add habit</div>
+            <input class="sh-input" placeholder="What do you want to build?" readonly>
+            <div class="trow">
+              <div class="tpill tp-build on">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Build
+              </div>
+              <div class="tpill tp-break">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Break
+              </div>
+            </div>
+            <button class="btn btn-p" style="width:100%;">Add to today</button>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;">Add habit sheet</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div><div class="toast"><div class="tdot"></div>Morning Run complete. 14 days!</div><div style="font-size:10px;color:var(--choc-soft);margin-top:6px;">Toast — blueberry</div></div>
+        <div><div class="toast-sun">✦ &nbsp;7-day streak unlocked!</div><div style="font-size:10px;color:var(--choc-soft);margin-top:6px;">Delight toast — sunshine</div></div>
+        <div>
+          <div class="ms">
+            <div class="ms-num">66</div>
+            <div class="ms-days">Days</div>
+            <div class="ms-h">Habit formed.</div>
+            <div class="ms-b">Science says 66 days locks in a habit. You actually did it.</div>
+            <button class="btn btn-sun" style="width:100%;">Graduate this habit ✦</button>
+          </div>
+          <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;">Milestone — blueberry + sunshine</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 08 Screens -->
+  <div class="section">
+    <p class="sec-t">08 &nbsp; App Screens — Persistent Header Nav</p>
+    <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;">
+
+      <!-- Today -->
+      <div>
+        <div class="pf">
+          <div class="pi">
+            <div class="sb sb-t"><span>9:41</span><span>● ● ●</span></div>
+            <div class="mpn mpn-t" style="background:var(--today-skin);">
+              <div class="mnt on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="ml">Today</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span class="ml">Habits</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="ml">Stats</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="ml">Settings</span></div>
+            </div>
+            <div style="background:var(--today-skin);padding:6px 12px 14px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:0.06em;text-transform:uppercase;">Friday</div>
+                <div style="font-size:18px;font-weight:700;color:white;letter-spacing:-0.02em;">Mar 13</div>
+              </div>
+              <svg width="44" height="44" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4.5"/>
+                <circle cx="26" cy="26" r="20" fill="none" stroke="white" stroke-width="4.5" stroke-dasharray="84 42" stroke-linecap="round" transform="rotate(-90 26 26)"/>
+                <text x="26" y="30" text-anchor="middle" font-family="'Outfit',sans-serif" font-size="12" font-weight="700" fill="white">2/3</text>
+              </svg>
+            </div>
+            <div class="sb2">
+              <div class="sl">Active habits</div>
+              <div class="mhc mhc-w"><div class="mb" style="background:var(--mint);"></div><div class="mi"><div class="mn">Morning Run</div><div class="ms2 ms2-m">14d streak</div></div><div class="mck"><div class="mc dm"></div></div></div>
+              <div class="mhc mhc-w"><div class="mb" style="background:var(--mint);"></div><div class="mi"><div class="mn">Read 20 pages</div><div class="ms2 ms2-m">7d streak</div></div><div class="mck"><div class="mc dm"></div></div></div>
+              <div class="mhc mhc-cl"><div class="mb" style="background:var(--coral);"></div><div class="mi"><div class="mn">No social media</div><div class="ms2 ms2-r">3d streak</div></div><div class="mck"><div class="mc"></div></div></div>
+              <!-- Delight pop -->
+              <div class="comp-pop" style="margin-top:8px;">
+                <span style="font-size:14px;">✦</span>
+                <div><div class="comp-pop-t">7-day streak!</div><div class="comp-pop-s">Keep going — you're on fire</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;text-align:center;">Today — caramel</div>
+      </div>
+
+      <!-- Habits -->
+      <div>
+        <div class="pf">
+          <div class="pi">
+            <div class="sb sb-b"><span>9:41</span><span>● ● ●</span></div>
+            <div class="mpn mpn-b" style="background:var(--blueberry);">
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="ml">Today</span></div>
+              <div class="mnt on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span class="ml">Habits</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="ml">Stats</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="ml">Settings</span></div>
+            </div>
+            <div style="background:var(--blueberry);padding:6px 12px 14px;display:flex;justify-content:space-between;align-items:flex-end;">
+              <div style="font-size:18px;font-weight:700;color:var(--banana);letter-spacing:-0.02em;">Your Habits</div>
+              <div style="font-size:9px;font-weight:600;color:var(--on-dark-mid);">3 active</div>
+            </div>
+            <div class="sb2">
+              <div class="sl">Build</div>
+              <div class="mhc mhc-ml"><div class="mb" style="background:var(--mint);"></div><div class="mi"><div class="mn">Morning Run</div><div class="ms2 ms2-m">14d</div></div><div class="mck"><div class="mc dm"></div></div></div>
+              <div class="mhc mhc-ml"><div class="mb" style="background:var(--mint);"></div><div class="mi"><div class="mn">Read 20 pages</div><div class="ms2 ms2-m">7d</div></div><div class="mck"><div class="mc"></div></div></div>
+              <div class="sl">Break</div>
+              <div class="mhc mhc-cl"><div class="mb" style="background:var(--coral);"></div><div class="mi"><div class="mn">No social media</div><div class="ms2 ms2-r">3d</div></div><div class="mck"><div class="mc dc"></div></div></div>
+              <div class="sl">Queue</div>
+              <div style="background:var(--neutral);border-radius:8px;padding:8px 10px;font-size:9px;color:var(--choc-soft);display:flex;justify-content:space-between;">
+                <span>Drink 2L water</span><span>›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;text-align:center;">Habits — blueberry</div>
+      </div>
+
+      <!-- Stats -->
+      <div>
+        <div class="pf">
+          <div class="pi">
+            <div class="sb sb-m"><span>9:41</span><span>● ● ●</span></div>
+            <div class="mpn mpn-m" style="background:var(--mint);">
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="ml">Today</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span class="ml">Habits</span></div>
+              <div class="mnt on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="ml">Stats</span></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="ml">Settings</span></div>
+            </div>
+            <div style="background:var(--mint);padding:6px 12px 14px;display:flex;justify-content:space-between;align-items:flex-end;">
+              <div style="font-size:18px;font-weight:700;color:white;letter-spacing:-0.02em;">Stats</div>
+              <div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:white;letter-spacing:-0.02em;">87%</div><div style="font-size:8px;font-weight:600;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.06em;">This week</div></div>
+            </div>
+            <div class="sb2">
+              <div class="sl">60-day activity</div>
+              <div class="hmap" id="hm3"></div>
+              <div class="sl" style="margin-top:8px;">By habit</div>
+              <div class="sr"><div class="sh2"><span style="color:var(--choc);font-size:9px;">Morning Run</span><span style="color:var(--caramel);font-size:9px;">100%</span></div><div class="st"><div class="sf" style="width:100%;background:var(--caramel);"></div></div></div>
+              <div class="sr"><div class="sh2"><span style="color:var(--choc);font-size:9px;">Read 20 pages</span><span style="color:var(--caramel);font-size:9px;">86%</span></div><div class="st"><div class="sf" style="width:86%;background:var(--caramel);opacity:0.7;"></div></div></div>
+              <div class="sr"><div class="sh2"><span style="color:var(--choc);font-size:9px;">No social media</span><span style="color:var(--coral);font-size:9px;">71%</span></div><div class="st"><div class="sf" style="width:71%;background:var(--coral);"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;text-align:center;">Stats — mint</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 09 Spacing -->
+  <div class="section">
+    <p class="sec-t">09 &nbsp; Spacing &amp; Radius</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;">
+      <div>
+        <p style="font-size:11px;font-weight:600;color:var(--choc-mid);margin-bottom:14px;">8px base grid</p>
+        <div class="spr"><div class="spb" style="width:8px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">8px</strong> — icon gaps</span></div>
+        <div class="spr"><div class="spb" style="width:16px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">16px</strong> — card padding</span></div>
+        <div class="spr"><div class="spb" style="width:20px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">20px</strong> — page margin</span></div>
+        <div class="spr"><div class="spb" style="width:24px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">24px</strong> — section gaps</span></div>
+        <div class="spr"><div class="spb" style="width:32px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">32px</strong> — section top</span></div>
+        <div class="spr"><div class="spb" style="width:48px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">48px</strong> — major breaks</span></div>
+      </div>
+      <div>
+        <p style="font-size:11px;font-weight:600;color:var(--choc-mid);margin-bottom:14px;">Corner Radius</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:24px;background:var(--caramel);border-radius:12px;opacity:0.5;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">12px</strong> — small</span></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:24px;background:var(--caramel);border-radius:16px;opacity:0.65;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">16px</strong> — cards</span></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:24px;background:var(--caramel);border-radius:20px;opacity:0.8;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">20px</strong> — large cards</span></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:44px;height:24px;background:var(--caramel);border-radius:28px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">28px</strong> — sheets</span></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:72px;height:24px;background:var(--caramel);border-radius:100px;"></div><span style="font-size:12px;color:var(--choc-mid);"><strong style="color:var(--choc);">100px</strong> — pills</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const h3 = document.getElementById('hm3');
+if (h3) {
+  const lv = ['','d1','d2','d3','d4'], wt = [0.12,0.18,0.28,0.22,0.2];
+  for (let i = 0; i < 56; i++) {
+    let r = Math.random(), c = 0, l = '';
+    for (let j = 0; j < wt.length; j++) { c += wt[j]; if (r < c) { l = lv[j]; break; } }
+    const d = document.createElement('div'); d.className = 'hd ' + l; h3.appendChild(d);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio Habits — Mood Face Icons</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --banana:     #EEDCA7;
+  --blueberry:  #2D3E56;
+  --caramel:    #E7993F;
+  --caramel-dk: #C47A25;
+  --today-skin: #C97B30;
+  --mint:       #5DB87A;
+  --mint-lt:    #A8D8B4;
+  --mint-dk:    #3A8A54;
+  --coral:      #E8654A;
+  --coral-lt:   #F5A994;
+  --coral-dk:   #C04432;
+  --sun:        #F5C842;
+  --sun-dk:     #D4A420;
+  --choc:       #422B21;
+  --choc-mid:   #7A5C4A;
+  --choc-soft:  #B09A88;
+  --vanilla:    #DFCFBA;
+  --neutral:    #EDE7DC;
+  --canvas:     #F5F0E8;
+  --surface:    #FFFFFF;
+  --on-dark:    #EEDCA7;
+  --on-dark-mid:#A8926A;
+  --f: 'Outfit', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--canvas); font-family: var(--f); color: var(--choc); }
+.page { max-width: 960px; margin: 0 auto; padding: 48px 32px 100px; }
+
+.pg-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--choc-soft); margin-bottom: 10px; }
+.pg-title { font-size: 42px; font-weight: 700; letter-spacing: -0.025em; color: var(--choc); line-height: 1; margin-bottom: 10px; }
+.pg-sub { font-size: 14px; color: var(--choc-mid); max-width: 520px; line-height: 1.7; margin-bottom: 56px; }
+
+.section { margin-bottom: 64px; }
+.sec-t { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--choc-soft); padding-bottom: 14px; border-bottom: 1px solid var(--neutral); margin-bottom: 28px; }
+
+/* Face color tokens per mood */
+.face-1-fill  { fill: var(--coral); }
+.face-2-fill  { fill: var(--coral-lt); }
+.face-3-fill  { fill: var(--vanilla); }
+.face-4-fill  { fill: var(--mint-lt); }
+.face-5-fill  { fill: var(--mint); }
+
+/* Face showcase grid */
+.face-showcase {
+  display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-end;
+}
+.face-col {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.face-name {
+  font-size: 11px; font-weight: 600; color: var(--choc-soft);
+  text-align: center; letter-spacing: 0.02em;
+}
+.face-color-swatch {
+  width: 40px; height: 6px; border-radius: 100px;
+}
+.mood-scale-label {
+  font-size: 10px; color: var(--choc-soft); text-align: center;
+}
+
+/* Size reference */
+.size-row {
+  display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px;
+}
+.size-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.size-label { font-size: 10px; color: var(--choc-soft); }
+
+/* Mood check-in component */
+.mood-checkin {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1.5px solid var(--neutral);
+  padding: 20px 24px;
+  max-width: 400px;
+}
+.mc-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--choc-soft); margin-bottom: 16px;
+}
+.mc-faces {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.mc-face-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; padding: 8px; border-radius: 12px;
+  transition: background 0.15s, transform 0.12s;
+  border: none; background: transparent;
+  flex: 1;
+}
+.mc-face-btn:hover { background: var(--neutral); transform: scale(1.06); }
+.mc-face-btn.selected { background: var(--neutral); transform: scale(1.1); }
+.mc-face-btn.selected svg { filter: drop-shadow(0 3px 8px rgba(0,0,0,0.15)); }
+.mc-face-word { font-size: 9px; font-weight: 600; color: var(--choc-soft); opacity: 0; transition: opacity 0.15s; }
+.mc-face-btn.selected .mc-face-word { opacity: 1; color: var(--choc-mid); }
+.mc-face-btn:hover .mc-face-word { opacity: 0.6; }
+
+/* In-context: dark surface version */
+.mood-checkin-dark {
+  background: var(--blueberry);
+  border-radius: 20px;
+  padding: 20px 24px;
+  max-width: 400px;
+}
+.mc-label-dark {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--on-dark-mid); margin-bottom: 16px;
+}
+.mc-face-btn-dark {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer; padding: 8px; border-radius: 12px;
+  transition: background 0.15s, transform 0.12s;
+  border: none; background: transparent;
+  flex: 1;
+}
+.mc-face-btn-dark:hover { background: rgba(255,255,255,0.08); transform: scale(1.06); }
+.mc-face-btn-dark.selected { background: rgba(255,255,255,0.1); transform: scale(1.1); }
+.mc-face-btn-dark.selected svg { filter: drop-shadow(0 3px 8px rgba(0,0,0,0.3)); }
+.mc-face-word-dark { font-size: 9px; font-weight: 600; color: var(--on-dark-mid); opacity: 0; transition: opacity 0.15s; }
+.mc-face-btn-dark.selected .mc-face-word-dark { opacity: 1; }
+
+/* Completion sheet */
+.completion-sheet {
+  background: var(--canvas);
+  border-radius: 28px 28px 0 0;
+  padding: 14px 24px 32px;
+  max-width: 393px;
+  border-top: 1px solid var(--neutral);
+}
+.cs-handle { width: 36px; height: 4px; background: var(--neutral); border-radius: 4px; margin: 0 auto 20px; }
+.cs-habit { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.cs-color-bar { width: 5px; height: 36px; border-radius: 3px; background: var(--mint); }
+.cs-habit-name { font-size: 18px; font-weight: 700; color: var(--choc); letter-spacing: -0.01em; }
+.cs-habit-streak { font-size: 12px; font-weight: 500; color: var(--caramel); margin-top: 2px; }
+.cs-question { font-size: 14px; font-weight: 500; color: var(--choc-mid); margin-bottom: 16px; }
+.cs-faces { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 20px; }
+.cs-face-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 4px; border-radius: 14px; cursor: pointer;
+  border: 1.5px solid transparent; background: transparent;
+  transition: all 0.15s;
+}
+.cs-face-btn:hover { border-color: var(--neutral); background: var(--neutral); transform: translateY(-2px); }
+.cs-face-btn.sel-1 { border-color: var(--coral); background: rgba(232,101,74,0.08); transform: translateY(-2px); }
+.cs-face-btn.sel-2 { border-color: var(--coral-lt); background: rgba(245,169,148,0.12); transform: translateY(-2px); }
+.cs-face-btn.sel-3 { border-color: var(--vanilla); background: rgba(223,207,186,0.3); transform: translateY(-2px); }
+.cs-face-btn.sel-4 { border-color: var(--mint-lt); background: rgba(168,216,180,0.2); transform: translateY(-2px); }
+.cs-face-btn.sel-5 { border-color: var(--mint); background: rgba(93,184,122,0.1); transform: translateY(-2px); }
+.cs-word { font-size: 10px; font-weight: 600; color: var(--choc-soft); }
+
+/* Heatmap dot with face inside (zoomed state) */
+.dot-zoom-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.dot-with-face { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dot-face-wrap {
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+
+/* Popover face */
+.popover-face-demo {
+  background: var(--blueberry);
+  border-radius: 16px;
+  padding: 16px 18px;
+  width: 200px;
+}
+.pf-date { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-dark-mid); margin-bottom: 10px; }
+.pf-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pf-chk { width: 20px; height: 20px; border-radius: 50%; background: var(--mint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pf-chk::after { content: ''; width: 8px; height: 5px; border-left: 1.5px solid white; border-bottom: 1.5px solid white; transform: translateY(-1px) rotate(-45deg); display: block; }
+.pf-habit { font-size: 13px; font-weight: 600; color: var(--banana); }
+.pf-div { height: 1px; background: rgba(255,255,255,0.08); margin-bottom: 10px; }
+.pf-mood-row { display: flex; align-items: center; justify-content: space-between; }
+.pf-mood-label { font-size: 10px; color: var(--on-dark-mid); }
+
+/* Phone frames */
+.pf-outer { background: #1A1A1A; border-radius: 38px; padding: 10px; display: inline-block; }
+.pf-inner { border-radius: 30px; overflow: hidden; width: 200px; background: var(--canvas); }
+.sb-t { background: var(--today-skin); display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 16px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.75); }
+.mpn { background: var(--today-skin); display: flex; align-items: center; height: 48px; padding: 0 10px; gap: 2px; }
+.mnt { display: flex; align-items: center; gap: 4px; padding: 5px 7px; border-radius: 100px; font-size: 9px; font-weight: 600; }
+.mnt svg { width: 13px; height: 13px; stroke: rgba(255,255,255,0.35); }
+.mnt.on { background: rgba(255,255,255,0.18); }
+.mnt.on svg { stroke: white; }
+.mnt.on span { display: inline; color: white; }
+.mnt span { display: none; }
+
+/* Sheet overlay on phone */
+.phone-sheet-demo { position: relative; display: inline-block; }
+.phone-sheet-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--canvas);
+  border-radius: 20px 20px 30px 30px;
+  padding: 10px 14px 14px;
+}
+.pso-handle { width: 28px; height: 3px; background: var(--neutral); border-radius: 4px; margin: 0 auto 10px; }
+.pso-habit { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.pso-bar { width: 4px; height: 28px; border-radius: 3px; background: var(--mint); }
+.pso-name { font-size: 12px; font-weight: 700; color: var(--choc); }
+.pso-streak { font-size: 9px; color: var(--caramel); }
+.pso-q { font-size: 10px; color: var(--choc-mid); margin-bottom: 10px; }
+.pso-faces { display: flex; justify-content: space-between; gap: 3px; margin-bottom: 10px; }
+.pso-fb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 8px; cursor: pointer; border: 1.5px solid transparent; }
+.pso-fw { font-size: 7px; font-weight: 600; color: var(--choc-soft); }
+
+/* Gradient intensity demo */
+.intensity-strip {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  padding: 20px 24px;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1.5px solid var(--neutral);
+}
+.is-label { font-size: 11px; color: var(--choc-mid); margin-right: 8px; width: 80px; flex-shrink: 0; }
+.is-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.is-dot { width: 12px; height: 12px; border-radius: 50%; }
+.is-val { font-size: 9px; font-weight: 600; color: var(--choc-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="pg-eyebrow">Folio Habits · Design System v4.2</div>
+  <h1 class="pg-title">Mood Face Icons</h1>
+  <p class="pg-sub">Custom SVG faces. No emoji. Each face changes color with mood intensity so the whole system speaks one visual language — face, dot, card, and popover all agree.</p>
+
+  <!-- ─────────────────────────────────────────────
+       FACE DEFINITIONS — reusable SVG symbols
+  ───────────────────────────────────────────── -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+
+      <!-- Face 1 — Awful -->
+      <symbol id="face-1" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" class="face-1-fill"/>
+        <!-- Eyes: small solid dots -->
+        <circle cx="13.5" cy="16.5" r="2.2" fill="white" opacity="0.9"/>
+        <circle cx="26.5" cy="16.5" r="2.2" fill="white" opacity="0.9"/>
+        <!-- Mouth: deep frown -->
+        <path d="M12.5 27 C14.5 24 18 23 20 23 C22 23 25.5 24 27.5 27" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.9"/>
+      </symbol>
+
+      <!-- Face 2 — Bad -->
+      <symbol id="face-2" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" class="face-2-fill"/>
+        <!-- Eyes: small solid dots -->
+        <circle cx="13.5" cy="16.5" r="2.2" fill="white" opacity="0.9"/>
+        <circle cx="26.5" cy="16.5" r="2.2" fill="white" opacity="0.9"/>
+        <!-- Mouth: mild frown -->
+        <path d="M13.5 26.5 C15.5 24.5 18 23.8 20 23.8 C22 23.8 24.5 24.5 26.5 26.5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.85"/>
+      </symbol>
+
+      <!-- Face 3 — Neutral -->
+      <symbol id="face-3" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" class="face-3-fill"/>
+        <!-- Eyes: small solid dots -->
+        <circle cx="13.5" cy="16.5" r="2.2" fill="white" opacity="0.85"/>
+        <circle cx="26.5" cy="16.5" r="2.2" fill="white" opacity="0.85"/>
+        <!-- Mouth: straight line -->
+        <path d="M14 25.5 L26 25.5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.75"/>
+      </symbol>
+
+      <!-- Face 4 — Good -->
+      <symbol id="face-4" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" class="face-4-fill"/>
+        <!-- Eyes: small solid dots -->
+        <circle cx="13.5" cy="16.5" r="2.3" fill="white" opacity="0.9"/>
+        <circle cx="26.5" cy="16.5" r="2.3" fill="white" opacity="0.9"/>
+        <!-- Mouth: gentle smile -->
+        <path d="M14 24 C16 26.5 18 27 20 27 C22 27 24 26.5 26 24" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.9"/>
+      </symbol>
+
+      <!-- Face 5 — Great -->
+      <symbol id="face-5" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" class="face-5-fill"/>
+        <!-- Eyes: happy crescents, no pupils -->
+        <path d="M11 16 C11.5 13.5 15.5 13.5 16 16" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.95"/>
+        <path d="M24 16 C24.5 13.5 28.5 13.5 29 16" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.95"/>
+        <!-- Big open smile -->
+        <path d="M12 23 C13.5 27.5 16.5 29 20 29 C23.5 29 26.5 27.5 28 23" fill="white" opacity="0.95"/>
+      </symbol>
+
+    </defs>
+  </svg>
+
+  <!-- 01 Face Showcase — Full Size -->
+  <div class="section">
+    <p class="sec-t">01 &nbsp; Face System — 5 Moods × Color Coded</p>
+    <div class="face-showcase">
+
+      <div class="face-col">
+        <svg width="72" height="72"><use href="#face-1"/></svg>
+        <div class="face-color-swatch" style="background:var(--coral);"></div>
+        <div class="face-name">Awful</div>
+        <div class="mood-scale-label" style="color:var(--coral);">Coral</div>
+      </div>
+
+      <div class="face-col">
+        <svg width="72" height="72"><use href="#face-2"/></svg>
+        <div class="face-color-swatch" style="background:var(--coral-lt);"></div>
+        <div class="face-name">Bad</div>
+        <div class="mood-scale-label" style="color:var(--coral);">Coral light</div>
+      </div>
+
+      <div class="face-col">
+        <svg width="72" height="72"><use href="#face-3"/></svg>
+        <div class="face-color-swatch" style="background:var(--vanilla);"></div>
+        <div class="face-name">Okay</div>
+        <div class="mood-scale-label" style="color:var(--choc-mid);">Vanilla</div>
+      </div>
+
+      <div class="face-col">
+        <svg width="72" height="72"><use href="#face-4"/></svg>
+        <div class="face-color-swatch" style="background:var(--mint-lt);"></div>
+        <div class="face-name">Good</div>
+        <div class="mood-scale-label" style="color:var(--mint-dk);">Mint light</div>
+      </div>
+
+      <div class="face-col">
+        <svg width="72" height="72"><use href="#face-5"/></svg>
+        <div class="face-color-swatch" style="background:var(--mint);"></div>
+        <div class="face-name">Great</div>
+        <div class="mood-scale-label" style="color:var(--mint-dk);">Mint</div>
+      </div>
+
+    </div>
+
+    <!-- Color to dot intensity mapping -->
+    <div style="margin-top:28px;">
+      <div class="intensity-strip">
+        <div class="is-label" style="font-size:10px;font-weight:700;color:var(--choc-soft);">Dot intensity →</div>
+        <div class="is-item"><div class="is-dot" style="background:rgba(232,101,74,0.35);"></div><div class="is-val">Awful</div></div>
+        <div style="color:var(--neutral);font-size:18px;">›</div>
+        <div class="is-item"><div class="is-dot" style="background:rgba(232,101,74,0.2);"></div><div class="is-val">Bad</div></div>
+        <div style="color:var(--neutral);font-size:18px;">›</div>
+        <div class="is-item"><div class="is-dot" style="background:rgba(223,207,186,0.8);border:1px solid var(--vanilla);"></div><div class="is-val">Okay</div></div>
+        <div style="color:var(--neutral);font-size:18px;">›</div>
+        <div class="is-item"><div class="is-dot" style="background:rgba(93,184,122,0.45);"></div><div class="is-val">Good</div></div>
+        <div style="color:var(--neutral);font-size:18px;">›</div>
+        <div class="is-item"><div class="is-dot" style="background:var(--mint);"></div><div class="is-val">Great</div></div>
+        <div style="font-size:11px;color:var(--choc-soft);margin-left:12px;line-height:1.55;">The heatmap dot reads the same mood as the face. Coral = rough days. Green = good days. The whole grid becomes a mood history at a glance.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 Size Scale -->
+  <div class="section">
+    <p class="sec-t">02 &nbsp; Size Reference</p>
+    <div class="size-row">
+      <div class="size-col">
+        <svg width="16" height="16"><use href="#face-5"/></svg>
+        <div class="size-label">16px — heatmap dot hover</div>
+      </div>
+      <div class="size-col">
+        <svg width="24" height="24"><use href="#face-4"/></svg>
+        <div class="size-label">24px — popover</div>
+      </div>
+      <div class="size-col">
+        <svg width="36" height="36"><use href="#face-3"/></svg>
+        <div class="size-label">36px — list items</div>
+      </div>
+      <div class="size-col">
+        <svg width="48" height="48"><use href="#face-5"/></svg>
+        <div class="size-label">48px — check-in card</div>
+      </div>
+      <div class="size-col">
+        <svg width="64" height="64"><use href="#face-1"/></svg>
+        <div class="size-label">64px — full sheet</div>
+      </div>
+      <div class="size-col">
+        <svg width="80" height="80"><use href="#face-5"/></svg>
+        <div class="size-label">80px — milestone / delight</div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--choc-soft);margin-top:4px;">Vector SVG — scales infinitely without blur. One source, every size.</p>
+  </div>
+
+  <!-- 03 Interactive Mood Check-in -->
+  <div class="section">
+    <p class="sec-t">03 &nbsp; Interactive Mood Check-in Component</p>
+    <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;">
+
+      <!-- Light version -->
+      <div>
+        <div class="mood-checkin">
+          <div class="mc-label">How did that feel?</div>
+          <div class="mc-faces" id="moodLight">
+            <button class="mc-face-btn" data-mood="1" onclick="selectMood('light', 1)">
+              <svg width="48" height="48"><use href="#face-1"/></svg>
+              <span class="mc-face-word">Awful</span>
+            </button>
+            <button class="mc-face-btn" data-mood="2" onclick="selectMood('light', 2)">
+              <svg width="48" height="48"><use href="#face-2"/></svg>
+              <span class="mc-face-word">Bad</span>
+            </button>
+            <button class="mc-face-btn" data-mood="3" onclick="selectMood('light', 3)">
+              <svg width="48" height="48"><use href="#face-3"/></svg>
+              <span class="mc-face-word">Okay</span>
+            </button>
+            <button class="mc-face-btn" data-mood="4" onclick="selectMood('light', 4)">
+              <svg width="48" height="48"><use href="#face-4"/></svg>
+              <span class="mc-face-word">Good</span>
+            </button>
+            <button class="mc-face-btn" data-mood="5" onclick="selectMood('light', 5)">
+              <svg width="48" height="48"><use href="#face-5"/></svg>
+              <span class="mc-face-word">Great</span>
+            </button>
+          </div>
+          <div id="lightFeedback" style="font-size:13px;color:var(--choc-soft);text-align:center;min-height:20px;transition:opacity 0.2s;"></div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;">Light surface — tap a face</div>
+      </div>
+
+      <!-- Dark version -->
+      <div>
+        <div class="mood-checkin-dark">
+          <div class="mc-label-dark">How did that feel?</div>
+          <div class="mc-faces" id="moodDark">
+            <button class="mc-face-btn-dark" data-mood="1" onclick="selectMood('dark', 1)">
+              <svg width="48" height="48"><use href="#face-1"/></svg>
+              <span class="mc-face-word-dark">Awful</span>
+            </button>
+            <button class="mc-face-btn-dark" data-mood="2" onclick="selectMood('dark', 2)">
+              <svg width="48" height="48"><use href="#face-2"/></svg>
+              <span class="mc-face-word-dark">Bad</span>
+            </button>
+            <button class="mc-face-btn-dark" data-mood="3" onclick="selectMood('dark', 3)">
+              <svg width="48" height="48"><use href="#face-3"/></svg>
+              <span class="mc-face-word-dark">Okay</span>
+            </button>
+            <button class="mc-face-btn-dark" data-mood="4" onclick="selectMood('dark', 4)">
+              <svg width="48" height="48"><use href="#face-4"/></svg>
+              <span class="mc-face-word-dark">Good</span>
+            </button>
+            <button class="mc-face-btn-dark" data-mood="5" onclick="selectMood('dark', 5)">
+              <svg width="48" height="48"><use href="#face-5"/></svg>
+              <span class="mc-face-word-dark">Great</span>
+            </button>
+          </div>
+          <div id="darkFeedback" style="font-size:13px;color:var(--on-dark-mid);text-align:center;min-height:20px;"></div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;">Dark surface — blueberry</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 Completion Flow with Face -->
+  <div class="section">
+    <p class="sec-t">04 &nbsp; Post-Completion Sheet — In Context</p>
+    <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;">
+
+      <!-- Phone frame with sheet -->
+      <div class="phone-sheet-demo">
+        <div class="pf-outer">
+          <div class="pf-inner">
+            <div class="sb-t"><span>9:41</span><span>● ● ●</span></div>
+            <div class="mpn">
+              <div class="mnt on">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Today</span>
+              </div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <div class="mnt"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+            </div>
+            <!-- Screen background is blurred/overlaid by sheet -->
+            <div style="background:rgba(245,240,232,0.5);height:140px;display:flex;align-items:center;justify-content:center;">
+              <div style="font-size:10px;color:var(--choc-soft);text-align:center;padding:0 16px;">Habit list visible<br>behind sheet</div>
+            </div>
+            <div class="phone-sheet-overlay">
+              <div class="pso-handle"></div>
+              <div class="pso-habit">
+                <div class="pso-bar"></div>
+                <div><div class="pso-name">Morning Run</div><div class="pso-streak">14-day streak</div></div>
+              </div>
+              <div class="pso-q">How did that feel?</div>
+              <div class="pso-faces">
+                <div class="pso-fb">
+                  <svg width="28" height="28"><use href="#face-1"/></svg>
+                </div>
+                <div class="pso-fb">
+                  <svg width="28" height="28"><use href="#face-2"/></svg>
+                </div>
+                <div class="pso-fb">
+                  <svg width="28" height="28"><use href="#face-3"/></svg>
+                </div>
+                <div class="pso-fb" style="border:1.5px solid var(--mint-lt);background:rgba(168,216,180,0.2);border-radius:8px;">
+                  <svg width="28" height="28"><use href="#face-4"/></svg>
+                  <span class="pso-fw" style="color:var(--mint-dk);">Good</span>
+                </div>
+                <div class="pso-fb">
+                  <svg width="28" height="28"><use href="#face-5"/></svg>
+                </div>
+              </div>
+              <div style="height:32px;background:var(--mint);border-radius:100px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;">Log &amp; close</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--choc-soft);margin-top:8px;text-align:center;">Post-completion sheet</div>
+      </div>
+
+      <!-- Popover with face -->
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;">
+
+        <div>
+          <div class="popover-face-demo">
+            <div class="pf-date">Wednesday · Mar 5</div>
+            <div class="pf-row">
+              <div class="pf-chk"></div>
+              <div class="pf-habit">Morning Run</div>
+            </div>
+            <div class="pf-div"></div>
+            <div class="pf-mood-row">
+              <div class="pf-mood-label">Mood after</div>
+              <svg width="28" height="28"><use href="#face-5"/></svg>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--choc-soft);margin-top:6px;">Heatmap tap popover — face replaces emoji</div>
+        </div>
+
+        <div>
+          <div class="popover-face-demo" style="background:var(--coral);">
+            <div class="pf-date" style="color:rgba(255,255,255,0.65);">Monday · Feb 17</div>
+            <div class="pf-row">
+              <div style="width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:white;font-weight:700;">✕</div>
+              <div class="pf-habit" style="color:white;">Morning Run — missed</div>
+            </div>
+            <div class="pf-div" style="background:rgba(255,255,255,0.15);"></div>
+            <div class="pf-mood-row">
+              <div class="pf-mood-label" style="color:rgba(255,255,255,0.7);">Grace day used</div>
+              <svg width="28" height="28"><use href="#face-1"/></svg>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--choc-soft);margin-top:6px;">Missed day popover</div>
+        </div>
+
+      </div>
+
+      <!-- Full size faces on dark -->
+      <div style="background:var(--blueberry);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--on-dark-mid);">All faces on dark</div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <svg width="40" height="40"><use href="#face-1"/></svg>
+          <svg width="40" height="40"><use href="#face-2"/></svg>
+          <svg width="40" height="40"><use href="#face-3"/></svg>
+          <svg width="40" height="40"><use href="#face-4"/></svg>
+          <svg width="40" height="40"><use href="#face-5"/></svg>
+        </div>
+        <div style="font-size:11px;color:var(--on-dark-mid);line-height:1.6;max-width:240px;">The colored fills work on both light and dark surfaces because the color is in the face itself, not the background.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 05 Milestone face -->
+  <div class="section">
+    <p class="sec-t">05 &nbsp; Faces in Milestone Cards</p>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;">
+
+      <div style="background:var(--mint);border-radius:20px;padding:24px 20px;text-align:center;width:180px;">
+        <svg width="64" height="64" style="margin-bottom:8px;"><use href="#face-5"/></svg>
+        <div style="font-size:40px;font-weight:700;color:white;letter-spacing:-0.03em;line-height:1;">7</div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.65);margin-bottom:8px;">Days</div>
+        <div style="font-size:16px;font-weight:700;color:white;margin-bottom:6px;">One full week.</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.55;">Survived the dropout window.</div>
+      </div>
+
+      <div style="background:var(--blueberry);border-radius:20px;padding:24px 20px;text-align:center;width:180px;">
+        <div style="font-size:56px;font-weight:700;color:var(--sun);letter-spacing:-0.04em;line-height:1;margin-bottom:8px;">66</div>
+        <svg width="48" height="48" style="margin-bottom:8px;"><use href="#face-5"/></svg>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(245,200,66,0.6);margin-bottom:8px;">Days</div>
+        <div style="font-size:16px;font-weight:700;color:var(--banana);margin-bottom:6px;">Habit formed.</div>
+        <div style="font-size:11px;color:var(--on-dark-mid);line-height:1.55;">66 days. Science agrees.</div>
+      </div>
+
+      <div style="background:var(--surface);border:1.5px solid var(--neutral);border-radius:20px;padding:24px 20px;text-align:center;width:180px;">
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+          <svg width="32" height="32"><use href="#face-1"/></svg>
+          <svg width="32" height="32"><use href="#face-3"/></svg>
+          <svg width="32" height="32"><use href="#face-5"/></svg>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:var(--choc);margin-bottom:6px;">Mood over time</div>
+        <div style="font-size:11px;color:var(--choc-mid);line-height:1.6;">Your heatmap tells this story automatically — rough starts, improving consistency.</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const moodWords = ['Awful', 'Bad', 'Okay', 'Good', 'Great'];
+const moodColors = [
+  'var(--coral)', 'var(--coral-lt)', 'var(--choc-mid)',
+  'var(--mint-dk)', 'var(--mint-dk)'
+];
+
+function selectMood(surface, mood) {
+  const containerId = surface === 'light' ? 'moodLight' : 'moodDark';
+  const feedbackId  = surface === 'light' ? 'lightFeedback' : 'darkFeedback';
+  const btnClass    = surface === 'light' ? 'mc-face-btn' : 'mc-face-btn-dark';
+
+  // Clear all selected
+  const btns = document.querySelectorAll(`#${containerId} .${btnClass}`);
+  btns.forEach(b => b.classList.remove('selected'));
+
+  // Set selected
+  const chosen = document.querySelector(`#${containerId} [data-mood="${mood}"]`);
+  if (chosen) chosen.classList.add('selected');
+
+  // Feedback text
+  const fb = document.getElementById(feedbackId);
+  if (fb) {
+    fb.textContent = `Logged: ${moodWords[mood - 1]}`;
+    fb.style.color = moodColors[mood - 1];
+    fb.style.fontWeight = '600';
+    fb.style.opacity = '1';
+    setTimeout(() => { fb.style.opacity = '0'; }, 2000);
+  }
+}
+</script>
+</body>
+</html>
